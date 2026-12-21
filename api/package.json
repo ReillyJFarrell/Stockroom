@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
