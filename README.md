@@ -10,6 +10,7 @@ keeps track of what you have, where it is, and when it expires or runs low.
 | Folder | What it holds |
 | --- | --- |
 | `api/` | TypeScript API backed by Postgres |
+| `infra/` | AWS setup in CDK: Lambda, API Gateway, alarms and a dashboard |
 
 ## How it works
 

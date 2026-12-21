@@ -1,0 +1,6 @@
+{
+  "app": "tsx bin/stockroom.ts",
+  "context": {
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}
