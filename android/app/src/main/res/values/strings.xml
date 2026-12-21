@@ -1,4 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Stockroom</string>
+
+    <string name="home">Home</string>
+    <string name="locations">Locations</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="add_item">Add item</string>
+    <string name="edit_item">Edit item</string>
+
+    <string name="expiring_soon">Expiring soon</string>
+    <string name="running_low">Running low</string>
+    <string name="nothing_expiring">Nothing expires in the next 7 days.</string>
+    <string name="nothing_low">Nothing is running low.</string>
+    <string name="expires_today">Expires today</string>
+    <string name="expires_tomorrow">Expires tomorrow</string>
+    <string name="expired_yesterday">Expired yesterday</string>
+    <string name="expires_on">Expires %s</string>
+    <plurals name="expires_in_days">
+        <item quantity="one">Expires in %d day</item>
+        <item quantity="other">Expires in %d days</item>
+    </plurals>
+    <plurals name="expired_days_ago">
+        <item quantity="one">Expired %d day ago</item>
+        <item quantity="other">Expired %d days ago</item>
+    </plurals>
+    <string name="quantity_left">%d left</string>
+    <string name="none_left">None left</string>
+
+    <string name="no_locations_title">Where do you keep things?</string>
+    <string name="no_locations_body">Add a place such as Pantry, Garage or Medicine cabinet, then fill it with items.</string>
+    <string name="add_location">Add location</string>
+    <string name="location_name">Name</string>
+    <plurals name="item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="delete_location">Delete location</string>
+    <string name="location_not_empty">Move or delete the items here first.</string>
+    <string name="location_is_empty">Nothing here yet.</string>
+    <string name="use_one">Use one %s</string>
+    <string name="add_one">Add one %s</string>
+
+    <string name="item_name">Name</string>
+    <string name="item_location">Location</string>
+    <string name="item_quantity">Quantity</string>
+    <string name="item_low_stock">Warn me when this many are left</string>
+    <string name="item_low_stock_hint">Leave empty for no warning</string>
+    <string name="item_expiry">Expiry date</string>
+    <string name="item_no_expiry">No expiry date</string>
+    <string name="item_set_date">Set date</string>
+    <string name="item_clear_date">Clear date</string>
+    <string name="item_barcode">Barcode</string>
 </resources>
