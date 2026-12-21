@@ -3,13 +3,15 @@
 A home inventory app. Scan the barcode on anything you own, and Stockroom
 keeps track of what you have, where it is, and when it expires or runs low.
 
-**Status:** in progress. The API is being built first, then the Android app.
+**Status:** in progress. The API is written, and the Android app stores
+everything on the phone. Next are barcode scanning, sign-in and sync.
 
 ## Layout
 
 | Folder | What it holds |
 | --- | --- |
 | `api/` | TypeScript API backed by Postgres |
+| `android/` | Android app in Kotlin and Jetpack Compose |
 | `infra/` | AWS setup in CDK: Lambda, API Gateway, alarms and a dashboard |
 
 ## How it works
@@ -45,6 +47,17 @@ Postgres running:
 
 ```sh
 npm test
+```
+
+## Run the Android app
+
+Open `android/` in Android Studio and press Run. Or, from a terminal with the
+Android SDK installed:
+
+```sh
+cd android
+./gradlew installDebug        # on a connected phone or emulator
+./gradlew testDebugUnitTest   # no phone needed
 ```
 
 ## Deploy to AWS
