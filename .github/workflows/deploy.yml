@@ -1,0 +1,54 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["api/**", "infra/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# Never run two deploys at once, and never stop one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Skipped until the one-time AWS setup in the README is done.
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AUTH_ISSUER: ${{ vars.AUTH_ISSUER }}
+      AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
+      ALARM_EMAIL: ${{ secrets.ALARM_EMAIL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            infra/package-lock.json
+      - run: npm ci
+        working-directory: api
+      - run: npm ci
+        working-directory: infra
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Migrate the database
+        working-directory: api
+        run: |
+          DATABASE_URL=$(aws ssm get-parameter --name /stockroom/database-url \
+            --with-decryption --query Parameter.Value --output text)
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          npm run migrate
+      - name: Deploy
+        working-directory: infra
+        run: npm run cdk -- deploy Stockroom --require-approval never

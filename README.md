@@ -46,3 +46,28 @@ Postgres running:
 ```sh
 npm test
 ```
+
+## Deploy to AWS
+
+Pushes to `main` deploy through GitHub Actions once this one-time setup is done.
+Until then, the deploy job is skipped.
+
+1. Create a [Neon](https://neon.com) project and copy its **pooled** connection
+   string into AWS Parameter Store:
+
+   ```sh
+   aws ssm put-parameter --name /stockroom/database-url --type SecureString --value "postgres://..."
+   ```
+
+2. From `infra/`, prepare the AWS account and create the role GitHub uses:
+
+   ```sh
+   npm install
+   export AUTH_ISSUER=https://YOUR_TENANT.us.auth0.com/ AUTH_AUDIENCE=stockroom-api
+   npm run cdk -- bootstrap
+   npm run cdk -- deploy StockroomGitHubDeploy
+   ```
+
+3. In the GitHub repository's Actions variables, set `AWS_DEPLOY_ROLE_ARN` (printed
+   by the last command), `AWS_REGION`, `AUTH_ISSUER` and `AUTH_AUDIENCE`. To get
+   alarm emails, also add an `ALARM_EMAIL` secret.
