@@ -6,6 +6,7 @@ import type { Db } from "./db";
 import { ApiError } from "./errors";
 import { itemRoutes } from "./routes/items";
 import { locationRoutes } from "./routes/locations";
+import { syncRoutes } from "./routes/sync";
 
 export interface AppDependencies {
   db: Db;
@@ -51,6 +52,7 @@ export function createApp({ db, verifyToken }: AppDependencies) {
   app.use("/v1/*", requireUser(db, verifyToken));
   app.route("/v1/items", itemRoutes(db));
   app.route("/v1/locations", locationRoutes(db));
+  app.route("/v1/sync", syncRoutes(db));
 
   return app;
 }
