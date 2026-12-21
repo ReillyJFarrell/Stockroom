@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { createApp } from "../src/app";
+import { app } from "./support/api";
 
-test("GET /health reports ok", async () => {
-  const res = await createApp().request("/health");
+test("GET /health reports ok without signing in", async () => {
+  const res = await app.request("/health");
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ status: "ok" });
 });
