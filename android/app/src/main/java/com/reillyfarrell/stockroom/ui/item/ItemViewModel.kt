@@ -1,0 +1,130 @@
+package com.reillyfarrell.stockroom.ui.item
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.reillyfarrell.stockroom.data.ItemDetails
+import com.reillyfarrell.stockroom.data.LocationWithCount
+import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.ui.ItemRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
+
+/** The API's limits, so an item made offline is never refused later. */
+private const val MAX_NAME_LENGTH = 200
+private const val MAX_COUNT = 1_000_000
+private const val MAX_BARCODE_LENGTH = 64
+
+/** Numbers are kept as typed, so a field can be empty while it's being edited. */
+data class ItemForm(
+    val name: String = "",
+    val locationId: String? = null,
+    val quantity: String = "1",
+    val lowStockThreshold: String = "",
+    val expiresOn: LocalDate? = null,
+    val barcode: String = "",
+) {
+    /** Null while something required is missing. */
+    fun toDetails(): ItemDetails? {
+        return ItemDetails(
+            locationId = locationId ?: return null,
+            name = name.trim().ifEmpty { return null },
+            quantity = quantity.toIntOrNull() ?: return null,
+            barcode = barcode.ifEmpty { null },
+            lowStockThreshold = lowStockThreshold.toIntOrNull(),
+            expiresOn = expiresOn,
+        )
+    }
+}
+
+data class ItemState(
+    val isNew: Boolean,
+    val locations: List<LocationWithCount> = emptyList(),
+    /** Null until the item has loaded. */
+    val form: ItemForm? = null,
+    /** The item is saved or deleted, so the screen can close. */
+    val done: Boolean = false,
+)
+
+@HiltViewModel
+class ItemViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val repository: StockroomRepository,
+) : ViewModel() {
+    private val route = savedState.toRoute<ItemRoute>()
+    private val _state = MutableStateFlow(ItemState(isNew = route.id == null))
+    val state: StateFlow<ItemState> = _state.asStateFlow()
+
+    /** Set once, so a double tap can't add the same item twice. */
+    private var closing = false
+
+    init {
+        viewModelScope.launch {
+            val locations = repository.locations.first()
+            val item = route.id?.let { repository.item(it) }
+            val form = if (item == null) {
+                ItemForm(locationId = route.locationId ?: locations.firstOrNull()?.id)
+            } else {
+                ItemForm(
+                    name = item.name,
+                    locationId = item.locationId,
+                    quantity = item.quantity.toString(),
+                    lowStockThreshold = item.lowStockThreshold?.toString().orEmpty(),
+                    expiresOn = item.expiresOn,
+                    barcode = item.barcode.orEmpty(),
+                )
+            }
+            _state.update { it.copy(locations = locations, form = form) }
+        }
+    }
+
+    fun setName(name: String) = edit { copy(name = name.take(MAX_NAME_LENGTH)) }
+
+    fun setLocation(id: String) = edit { copy(locationId = id) }
+
+    fun setQuantity(text: String) = edit { copy(quantity = asCount(text) ?: quantity) }
+
+    fun setLowStockThreshold(text: String) =
+        edit { copy(lowStockThreshold = asCount(text) ?: lowStockThreshold) }
+
+    fun setExpiry(date: LocalDate?) = edit { copy(expiresOn = date) }
+
+    fun setBarcode(text: String) = edit {
+        copy(barcode = text.filter { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' || it == '-' }.take(MAX_BARCODE_LENGTH))
+    }
+
+    fun save() {
+        val details = _state.value.form?.toDetails() ?: return
+        finishWith {
+            if (route.id == null) repository.addItem(details) else repository.updateItem(route.id, details)
+        }
+    }
+
+    fun delete() {
+        val id = route.id ?: return
+        finishWith { repository.deleteItem(id) }
+    }
+
+    private fun finishWith(write: suspend () -> Unit) {
+        if (closing) return
+        closing = true
+        viewModelScope.launch {
+            write()
+            _state.update { it.copy(done = true) }
+        }
+    }
+
+    private fun edit(change: ItemForm.() -> ItemForm) = _state.update { it.copy(form = it.form?.change()) }
+
+    /** Null if the text isn't a count the API would accept. */
+    private fun asCount(text: String): String? =
+        text.takeIf { it.isEmpty() || (it.toIntOrNull() ?: -1) in 0..MAX_COUNT }
+}
