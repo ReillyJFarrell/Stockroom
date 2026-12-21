@@ -4,6 +4,7 @@ import { type AuthEnv, requireUser } from "./auth/middleware";
 import type { VerifyToken } from "./auth/tokens";
 import type { Db } from "./db";
 import { ApiError } from "./errors";
+import { locationRoutes } from "./routes/locations";
 
 export interface AppDependencies {
   db: Db;
@@ -47,6 +48,7 @@ export function createApp({ db, verifyToken }: AppDependencies) {
 
   app.openapi(healthRoute, (c) => c.json({ status: "ok" as const }, 200));
   app.use("/v1/*", requireUser(db, verifyToken));
+  app.route("/v1/locations", locationRoutes(db));
 
   return app;
 }
