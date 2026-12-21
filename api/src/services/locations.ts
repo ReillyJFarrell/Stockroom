@@ -116,3 +116,18 @@ export async function hasItems(
     .executeTakeFirst();
   return item !== undefined;
 }
+
+export async function locationExists(
+  db: Db,
+  userId: string,
+  id: string,
+): Promise<boolean> {
+  const row = await db
+    .selectFrom("locations")
+    .select("id")
+    .where("user_id", "=", userId)
+    .where("id", "=", id)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
+  return row !== undefined;
+}
