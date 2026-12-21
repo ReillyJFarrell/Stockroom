@@ -8,3 +8,9 @@ coverage/
 .idea/
 *.log
 cdk.out/
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
