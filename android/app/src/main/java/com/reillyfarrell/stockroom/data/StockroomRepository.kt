@@ -1,0 +1,70 @@
+package com.reillyfarrell.stockroom.data
+
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** The parts of an item that a person fills in. */
+data class ItemDetails(
+    val locationId: String,
+    val name: String,
+    val quantity: Int = 1,
+    val barcode: String? = null,
+    val lowStockThreshold: Int? = null,
+    val expiresOn: LocalDate? = null,
+)
+
+/**
+ * Everything the screens read and write. It all goes through the phone's own
+ * database, so the app works the same with or without a connection.
+ */
+@Singleton
+class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
+    val locations: Flow<List<LocationWithCount>> = dao.observeLocations()
+    val runningLow: Flow<List<ItemWithLocation>> = dao.observeRunningLow()
+
+    fun location(id: String): Flow<LocationEntity?> = dao.observeLocation(id)
+
+    fun itemsIn(locationId: String): Flow<List<ItemEntity>> = dao.observeItemsIn(locationId)
+
+    fun expiringBy(lastDay: LocalDate): Flow<List<ItemWithLocation>> = dao.observeExpiringBy(lastDay)
+
+    suspend fun addLocation(name: String): String {
+        val id = UUID.randomUUID().toString()
+        dao.saveLocation(LocationEntity(id, name))
+        return id
+    }
+
+    /** Returns false if the location still holds items, and leaves it alone. */
+    suspend fun deleteLocation(id: String): Boolean = dao.deleteLocationIfEmpty(id)
+
+    suspend fun item(id: String): ItemEntity? = dao.getItem(id)
+
+    suspend fun addItem(details: ItemDetails): String {
+        val id = UUID.randomUUID().toString()
+        dao.saveItem(details.toEntity(id, SyncState()))
+        return id
+    }
+
+    suspend fun updateItem(id: String, details: ItemDetails) {
+        val current = dao.getItem(id) ?: return
+        dao.saveItem(details.toEntity(id, current.sync.copy(dirty = true)))
+    }
+
+    suspend fun deleteItem(id: String) = dao.markItemDeleted(id)
+
+    suspend fun changeQuantity(id: String, change: Int) = dao.changeQuantity(id, change)
+}
+
+private fun ItemDetails.toEntity(id: String, sync: SyncState) = ItemEntity(
+    id = id,
+    locationId = locationId,
+    name = name,
+    barcode = barcode,
+    quantity = quantity,
+    lowStockThreshold = lowStockThreshold,
+    expiresOn = expiresOn,
+    sync = sync,
+)
