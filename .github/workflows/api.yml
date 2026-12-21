@@ -39,3 +39,5 @@ jobs:
       - run: npm test
         env:
           TEST_DATABASE_URL: postgres://stockroom:stockroom@localhost:5432/postgres
+      - name: Check that openapi.json is up to date
+        run: npm run openapi && git diff --exit-code openapi.json

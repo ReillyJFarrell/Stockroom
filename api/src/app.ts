@@ -13,6 +13,11 @@ export interface AppDependencies {
   verifyToken: VerifyToken;
 }
 
+export const openApiInfo = {
+  openapi: "3.1.0",
+  info: { title: "Stockroom API", version: "1.0.0" },
+};
+
 const healthRoute = createRoute({
   method: "get",
   path: "/health",
@@ -27,6 +32,12 @@ const healthRoute = createRoute({
 
 export function createApp({ db, verifyToken }: AppDependencies) {
   const app = new OpenAPIHono<AuthEnv>();
+
+  app.openAPIRegistry.registerComponent("securitySchemes", "accessToken", {
+    type: "http",
+    scheme: "bearer",
+    bearerFormat: "JWT",
+  });
 
   app.onError((error, c) => {
     if (error instanceof ApiError) {
