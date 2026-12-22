@@ -77,7 +77,7 @@ class RecipeScreensTest {
     fun `a recipe shows where each ingredient is`() {
         val state = RecipeState(recipe("Curd", "3 eggs", "1 lemon", "salt", "1 cup cream", directions = "Stir."), TODAY)
         var deleted = false
-        compose.setContent { RecipeContent(state, {}, { _, _ -> }, { deleted = true }) }
+        compose.setContent { RecipeContent(state, {}, { _, _, _ -> }, { deleted = true }) }
         see("You have: Eggs · Pantry · Expires tomorrow")
         see("Possible swap: Limes · Pantry")
         see("Most kitchens have this")
@@ -89,22 +89,26 @@ class RecipeScreensTest {
 
     @Test
     fun `a recipe can be corrected`() {
-        val saved = mutableListOf<Pair<String, String>>()
+        val saved = mutableListOf<List<String>>()
         val state = RecipeState(recipe("Curd", "3 eg9s"), TODAY)
-        compose.setContent { RecipeContent(state, {}, { name, lines -> saved += name to lines }, {}) }
+        compose.setContent {
+            RecipeContent(state, {}, { name, lines, steps -> saved.add(listOf(name, lines, steps)) }, {})
+        }
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("3 eg9s").performTextReplacement("")
         compose.onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Ingredients").performTextReplacement("3 eggs")
+        compose.onNodeWithText("Directions").performTextReplacement("Whisk.")
         compose.onNodeWithText("Save").performScrollTo().performClick()
-        assertEquals(listOf("Curd" to "3 eggs"), saved)
+        assertEquals(listOf(listOf("Curd", "3 eggs", "Whisk.")), saved)
         see("Edit")
     }
 
     @Test
     fun `back leaves editing before it leaves the recipe`() {
         var left = false
-        compose.setContent { RecipeContent(RecipeState(recipe("Curd", "eggs"), TODAY), { left = true }, { _, _ -> }, {}) }
+        val state = RecipeState(recipe("Curd", "eggs"), TODAY)
+        compose.setContent { RecipeContent(state, { left = true }, { _, _, _ -> }, {}) }
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(false, left)

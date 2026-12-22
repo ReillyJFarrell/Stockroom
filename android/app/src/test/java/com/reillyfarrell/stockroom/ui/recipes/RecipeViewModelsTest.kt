@@ -106,8 +106,8 @@ class RecipeViewModelsTest {
         assertEquals(TODAY, before.today)
         assertEquals(1, before.checked.missing.size)
 
-        viewModel.save(" Omelette ", "3 eggs\n")
-        assertEquals(Recipe(id, "Omelette", "3 eggs", "Fry."), recipes.recipes.first().single())
+        viewModel.save(" Omelette ", "3 eggs\n", "Fry well. ")
+        assertEquals(Recipe(id, "Omelette", "3 eggs", "Fry well."), recipes.recipes.first().single())
 
         var closed = false
         viewModel.delete { closed = true }

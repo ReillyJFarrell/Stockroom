@@ -41,10 +41,12 @@ class RecipeViewModel @Inject constructor(
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun save(name: String, ingredients: String) {
+    fun save(name: String, ingredients: String, directions: String) {
         val recipe = state.value?.checked?.recipe ?: return
         viewModelScope.launch {
-            repository.update(recipe.copy(name = name.trim(), ingredients = ingredients.trim()))
+            repository.update(
+                recipe.copy(name = name.trim(), ingredients = ingredients.trim(), directions = directions.trim()),
+            )
         }
     }
 
