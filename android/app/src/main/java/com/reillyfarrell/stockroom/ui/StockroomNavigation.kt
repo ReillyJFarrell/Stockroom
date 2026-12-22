@@ -27,6 +27,7 @@ import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.scan.ScanScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -40,7 +41,18 @@ data class LocationRoute(val id: String)
 
 /** Without an id, the screen adds a new item. */
 @Serializable
-data class ItemRoute(val id: String? = null, val locationId: String? = null)
+data class ItemRoute(
+    val id: String? = null,
+    val locationId: String? = null,
+    val barcode: String? = null,
+    val name: String? = null,
+    /** The barcode couldn't be looked up, so the missing name isn't final. */
+    val lookupFailed: Boolean = false,
+)
+
+/** New items go in this location unless the person picks another. */
+@Serializable
+data class ScanRoute(val locationId: String? = null)
 
 @Composable
 fun StockroomNavigation() {
@@ -62,6 +74,7 @@ fun StockroomNavigation() {
             composable<HomeRoute> {
                 HomeScreen(
                     onAddItem = { navController.navigate(ItemRoute()) },
+                    onScan = { navController.navigate(ScanRoute()) },
                     onAddLocation = { navController.openTab(LocationsRoute(adding = true)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
                 )
@@ -76,7 +89,15 @@ fun StockroomNavigation() {
                 LocationScreen(
                     onBack = { navController.popBackStack() },
                     onAddItem = { navController.navigate(ItemRoute(locationId = it)) },
+                    onScan = { navController.navigate(ScanRoute(locationId = it)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
+                )
+            }
+            composable<ScanRoute> { entry ->
+                val locationId = entry.toRoute<ScanRoute>().locationId
+                ScanScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddItem = { navController.navigate(it.copy(locationId = locationId)) },
                 )
             }
             composable<ItemRoute> { ItemScreen(onDone = { navController.popBackStack() }) }

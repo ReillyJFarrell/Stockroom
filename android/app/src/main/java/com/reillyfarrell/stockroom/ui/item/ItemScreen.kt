@@ -77,6 +77,7 @@ fun ItemScreen(onDone: () -> Unit, viewModel: ItemViewModel = hiltViewModel()) {
                 value = form.name,
                 onValueChange = viewModel::setName,
                 label = { Text(stringResource(R.string.item_name)) },
+                supportingText = state.nameHint?.takeIf { form.name.isBlank() }?.let { { Text(stringResource(it)) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),

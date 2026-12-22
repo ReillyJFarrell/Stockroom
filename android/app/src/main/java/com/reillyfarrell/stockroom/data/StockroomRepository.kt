@@ -40,6 +40,8 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     /** Returns false if the location still holds items, and leaves it alone. */
     suspend fun deleteLocation(id: String): Boolean = dao.deleteLocationIfEmpty(id)
 
+    suspend fun itemsWithBarcode(barcode: String): List<ItemWithLocation> = dao.findByBarcode(barcode)
+
     suspend fun item(id: String): ItemEntity? = dao.getItem(id)
 
     suspend fun addItem(details: ItemDetails): String {

@@ -73,6 +73,16 @@ interface StockroomDao {
     )
     fun observeRunningLow(): Flow<List<ItemWithLocation>>
 
+    @Query(
+        """
+        SELECT i.*, l.name AS location_name
+        FROM items i JOIN locations l ON l.id = i.location_id
+        WHERE i.deleted = 0 AND i.barcode = :barcode
+        ORDER BY l.name COLLATE NOCASE, i.name COLLATE NOCASE, i.id
+        """,
+    )
+    suspend fun findByBarcode(barcode: String): List<ItemWithLocation>
+
     @Query("SELECT * FROM items WHERE id = :id AND deleted = 0")
     suspend fun getItem(id: String): ItemEntity?
 

@@ -1,9 +1,11 @@
 package com.reillyfarrell.stockroom.ui.item
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
@@ -47,6 +49,8 @@ data class ItemForm(
 
 data class ItemState(
     val isNew: Boolean,
+    /** Shown until there is a name. */
+    @param:StringRes val nameHint: Int? = null,
     val locations: List<LocationWithCount> = emptyList(),
     /** Null until the item has loaded. */
     val form: ItemForm? = null,
@@ -60,7 +64,7 @@ class ItemViewModel @Inject constructor(
     private val repository: StockroomRepository,
 ) : ViewModel() {
     private val route = savedState.toRoute<ItemRoute>()
-    private val _state = MutableStateFlow(ItemState(isNew = route.id == null))
+    private val _state = MutableStateFlow(ItemState(isNew = route.id == null, nameHint = nameHint()))
     val state: StateFlow<ItemState> = _state.asStateFlow()
 
     /** Set once, so a double tap can't add the same item twice. */
@@ -71,7 +75,11 @@ class ItemViewModel @Inject constructor(
             val locations = repository.locations.first()
             val item = route.id?.let { repository.item(it) }
             val form = if (item == null) {
-                ItemForm(locationId = route.locationId ?: locations.firstOrNull()?.id)
+                ItemForm(
+                    name = route.name.orEmpty().take(MAX_NAME_LENGTH),
+                    locationId = route.locationId ?: locations.firstOrNull()?.id,
+                    barcode = route.barcode.orEmpty(),
+                )
             } else {
                 ItemForm(
                     name = item.name,
@@ -111,6 +119,12 @@ class ItemViewModel @Inject constructor(
     fun delete() {
         val id = route.id ?: return
         finishWith { repository.deleteItem(id) }
+    }
+
+    private fun nameHint(): Int? = when {
+        route.barcode == null || route.name != null -> null
+        route.lookupFailed -> R.string.item_name_offline
+        else -> R.string.item_name_not_found
     }
 
     private fun finishWith(write: suspend () -> Unit) {

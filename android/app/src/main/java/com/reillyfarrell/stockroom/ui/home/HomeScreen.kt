@@ -27,18 +27,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemWithLocation
-import com.reillyfarrell.stockroom.ui.common.AddButton
+import com.reillyfarrell.stockroom.ui.common.AddItemButtons
 import com.reillyfarrell.stockroom.ui.common.expiryText
 
 @Composable
 fun HomeScreen(
     onAddItem: () -> Unit,
+    onScan: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, onAddItem, onAddLocation, onOpenItem)
+    HomeContent(state, onAddItem, onScan, onAddLocation, onOpenItem)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +47,7 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeState?,
     onAddItem: () -> Unit,
+    onScan: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
 ) {
@@ -53,7 +55,7 @@ fun HomeContent(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
         floatingActionButton = {
             if (state?.hasLocations == true) {
-                AddButton(stringResource(R.string.add_item), onClick = onAddItem)
+                AddItemButtons(onScan, onAddItem)
             }
         },
     ) { padding ->
@@ -62,8 +64,8 @@ fun HomeContent(
             !state.hasLocations -> FirstLocation(onAddLocation, Modifier.padding(padding))
             else -> LazyColumn(
                 Modifier.padding(padding),
-                // Leaves room to scroll the last row out from under the button.
-                contentPadding = PaddingValues(bottom = 88.dp),
+                // Leaves room to scroll the last row out from under the buttons.
+                contentPadding = PaddingValues(bottom = 152.dp),
             ) {
                 section(R.string.expiring_soon, R.string.nothing_expiring, state.expiringSoon, onOpenItem) {
                     it.item.expiresOn?.let { date -> expiryText(date, state.today) }.orEmpty()

@@ -54,4 +54,21 @@
     <string name="item_set_date">Set date</string>
     <string name="item_clear_date">Clear date</string>
     <string name="item_barcode">Barcode</string>
+
+    <string name="scan">Scan</string>
+    <string name="scan_hint">Point the camera at a barcode</string>
+    <string name="scan_source">Product names come from Open Food Facts</string>
+    <string name="scan_type_instead">Type it instead</string>
+    <string name="scan_looking_up">Looking up this product…</string>
+    <string name="scan_needs_camera">Stockroom needs the camera to scan things. It doesn\'t save or send pictures.</string>
+    <string name="scan_allow_camera">Allow camera</string>
+    <string name="scan_open_settings">Open settings</string>
+    <string name="scan_no_camera">No camera is available right now.</string>
+    <string name="scan_already_have">You already have this</string>
+    <string name="scan_where_and_count">%1$s, %2$d here</string>
+    <string name="scan_add_one">Add one</string>
+    <string name="scan_add_new">Add as a new item</string>
+    <string name="scan_added">%1$s: now %2$d</string>
+    <string name="item_name_not_found">No name found for this barcode. Type one and it will be saved.</string>
+    <string name="item_name_offline">Couldn\'t look up this barcode. Type a name for now.</string>
 </resources>

@@ -59,6 +59,11 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.coroutines)
 
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.mlkit.barcode.scanning)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
