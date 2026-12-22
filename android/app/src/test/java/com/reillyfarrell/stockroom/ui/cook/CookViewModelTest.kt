@@ -141,6 +141,31 @@ class CookViewModelTest {
     }
 
     @Test
+    fun `quick taps are neither lost nor counted twice`() = runBlocking {
+        val milk = stock("Milk", 1, Measure("", 16.0, CUP))
+        val eggs = stock("Eggs")
+        val viewModel = cook("1 cup milk", "1 egg")
+        repeat(2) { viewModel.use(0, Amount(1.0, CUP)) }
+        viewModel.setMeasure(1, Measure("", 12.0, EACH))
+        viewModel.setAmount(1, Amount(3.0, EACH))
+        viewModel.finish()
+        repeat(2) { viewModel.save() }
+        viewModel.state.await { it.step == CookStep.DONE }
+        assertEquals(15.0, stockroom.measure(milk)!!.left, 0.001)
+        assertEquals(9.0, stockroom.measure(eggs)!!.left, 0.001)
+    }
+
+    @Test
+    fun `undoing twice only puts it back once`() = runBlocking {
+        val milk = stock("Milk", 1, Measure("", 16.0, CUP, 8.0))
+        val viewModel = cook("1 cup milk")
+        viewModel.use(0, Amount(1.0, CUP))
+        repeat(2) { viewModel.undo(0) }
+        viewModel.saved()
+        assertEquals(7.0, stockroom.measure(milk)!!.left, 0.001)
+    }
+
+    @Test
     fun `unchecked amounts are left alone`() = runBlocking {
         val milk = stock("Milk", 1, Measure("", 16.0, CUP))
         val viewModel = cook("1 cup milk")

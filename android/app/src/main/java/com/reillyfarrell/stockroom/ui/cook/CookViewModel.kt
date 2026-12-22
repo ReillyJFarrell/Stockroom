@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -117,6 +119,11 @@ data class CookState(
     val startedUsing: Boolean get() = step != CookStep.DONE && ingredients.any { it.line.taken != null }
 }
 
+private fun ingredients(lines: List<CookLine>, rows: List<ItemWithLocation>, measures: List<Measure>) = lines.map { line ->
+    val row = rows.find { it.item.id == line.itemId }
+    CookIngredient(line, row, measures.find { it.itemId == row?.item?.id })
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CookViewModel @Inject constructor(
@@ -127,8 +134,7 @@ class CookViewModel @Inject constructor(
 ) : ViewModel(), CookActions {
     private val progress = MutableStateFlow(savedState.get<String>(PROGRESS)?.let { Json.decodeFromString<Progress>(it) })
 
-    /** So a double tap can't subtract twice. */
-    private var busy = false
+    private val writing = Mutex()
 
     val state: StateFlow<CookState?> = progress.filterNotNull()
         .map { now -> now.lines.mapNotNull { it.itemId }.distinct() }
@@ -138,10 +144,7 @@ class CookViewModel @Inject constructor(
                 CookState(
                     now.name,
                     now.directions,
-                    now.lines.map { line ->
-                        val row = rows.find { it.item.id == line.itemId }
-                        CookIngredient(line, row, measures.find { it.itemId == row?.item?.id })
-                    },
+                    ingredients(now.lines, rows, measures),
                     now.step,
                     LocalDate.now(clock),
                 )
@@ -194,20 +197,21 @@ class CookViewModel @Inject constructor(
 
     /** Subtracts [amount] straight away. With a [measure], first saves how full the item was. */
     override fun use(index: Int, amount: Amount, measure: Measure?) = change(index) { line, itemId ->
+        if (line.taken != null) return@change { it }
         if (measure != null) stockroom.saveMeasure(measure.copy(itemId = itemId))
-        val taken = stockroom.use(listOf(Use(itemId, amount))).single()
+        val taken = stockroom.use(listOf(Use(itemId, amount))).single();
         // If it can't be subtracted, such as pieces from a gallon, keep it for the end.
-        line.copy(amount = amount, taken = taken)
+        { it.copy(amount = amount, taken = taken) }
     }
 
     override fun undo(index: Int) = change(index) { line, itemId ->
-        line.taken?.let { stockroom.use(listOf(Use(itemId, it.copy(value = -it.value)))) }
-        line.copy(taken = null)
+        line.taken?.let { stockroom.use(listOf(Use(itemId, it.copy(value = -it.value)))) };
+        { it.copy(taken = null) }
     }
 
-    override fun setMeasure(index: Int, measure: Measure) = change(index) { line, itemId ->
-        stockroom.saveMeasure(measure.copy(itemId = itemId))
-        line.copy(include = true)
+    override fun setMeasure(index: Int, measure: Measure) = change(index) { _, itemId ->
+        stockroom.saveMeasure(measure.copy(itemId = itemId));
+        { it.copy(include = true) }
     }
 
     override fun setAmount(index: Int, amount: Amount) = edit(index) { it.copy(amount = amount) }
@@ -221,9 +225,11 @@ class CookViewModel @Inject constructor(
     override fun keepCooking() = goTo(CookStep.COOKING)
 
     /** Subtracts everything that wasn't subtracted while cooking. */
-    override fun save() {
-        if (progress.value?.step != CookStep.FINISHING) return
-        val uses = state.value?.ingredients.orEmpty().mapNotNull { ingredient ->
+    override fun save() = write {
+        val now = progress.value?.takeIf { it.step == CookStep.FINISHING } ?: return@write
+        // Not from the state, which can be a moment behind.
+        val rows = stockroom.items(now.lines.mapNotNull { it.itemId }.distinct()).first()
+        val uses = ingredients(now.lines, rows, stockroom.measures.first()).mapNotNull { ingredient ->
             val (line, row) = ingredient
             when {
                 row == null || line.taken != null -> null
@@ -231,44 +237,36 @@ class CookViewModel @Inject constructor(
                 else -> Use(row.item.id, count = line.count).takeIf { line.count > 0 }
             }
         }
-        write {
-            stockroom.use(uses)
-            goTo(CookStep.DONE)
-        }
+        stockroom.use(uses)
+        goTo(CookStep.DONE)
     }
 
-    private fun goTo(step: CookStep) {
-        progress.value?.let { remember(it.copy(step = step)) }
+    private fun goTo(step: CookStep) = update { it.copy(step = step) }
+
+    private fun edit(index: Int, change: (CookLine) -> CookLine) = update { now ->
+        now.copy(lines = now.lines.mapIndexed { i, line -> if (i == index) change(line) else line })
     }
 
-    private fun edit(index: Int, change: (CookLine) -> CookLine) {
-        val now = progress.value ?: return
-        remember(now.copy(lines = now.lines.mapIndexed { i, line -> if (i == index) change(line) else line }))
+    /** Synchronized so that two changes at once can't undo each other. */
+    @Synchronized
+    private fun update(change: (Progress) -> Progress) {
+        progress.value?.let { remember(change(it)) }
     }
 
-    private fun change(index: Int, update: suspend (CookLine, itemId: String) -> CookLine) {
-        val line = progress.value?.lines?.getOrNull(index) ?: return
-        val itemId = line.itemId ?: return
-        write {
-            val updated = update(line, itemId)
-            edit(index) { updated }
-        }
+    /** [update] says how to change the line, because the person may have edited it in the meantime. */
+    private fun change(index: Int, update: suspend (CookLine, itemId: String) -> (CookLine) -> CookLine) = write {
+        val line = progress.value?.lines?.getOrNull(index) ?: return@write
+        val itemId = line.itemId ?: return@write
+        edit(index, update(line, itemId))
     }
 
+    /** One at a time and in order, so each sees what the last one did. */
     private fun write(action: suspend () -> Unit) {
-        if (busy) return
-        busy = true
-        viewModelScope.launch {
-            try {
-                action()
-            } finally {
-                busy = false
-            }
-        }
+        viewModelScope.launch { writing.withLock { action() } }
     }
 
     private fun remember(now: Progress) {
-        progress.value = now
         savedState[PROGRESS] = Json.encodeToString(now)
+        progress.value = now
     }
 }
