@@ -4,10 +4,10 @@ import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.reillyfarrell.stockroom.StockroomRule
-import com.reillyfarrell.stockroom.data.recipe.OpenDocument
-import com.reillyfarrell.stockroom.data.recipe.PagePart
-import com.reillyfarrell.stockroom.data.recipe.PrintedDocument
-import com.reillyfarrell.stockroom.data.recipe.PrintedLine
+import com.reillyfarrell.stockroom.data.document.OpenDocument
+import com.reillyfarrell.stockroom.data.document.PagePart
+import com.reillyfarrell.stockroom.data.document.PrintedDocument
+import com.reillyfarrell.stockroom.data.document.PrintedLine
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred

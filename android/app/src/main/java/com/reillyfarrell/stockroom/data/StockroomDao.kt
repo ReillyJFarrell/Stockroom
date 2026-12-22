@@ -112,6 +112,22 @@ interface StockroomDao {
     )
     suspend fun changeQuantity(id: String, change: Int)
 
+    /**
+     * Adds each item, or raises the quantity of one with the same name in the same
+     * place. Its expiry date stays, since that's the one to use first, unless it had run out.
+     */
+    @Transaction
+    suspend fun stockUp(items: List<ItemEntity>) = items.forEach { bought ->
+        val have = findByName(bought.name).map { it.item }.filter { it.locationId == bought.locationId }.maxByOrNull { it.quantity }
+        saveItem(
+            have?.copy(
+                quantity = have.quantity + bought.quantity,
+                expiresOn = if (have.quantity == 0) bought.expiresOn else have.expiresOn,
+                sync = have.sync.copy(dirty = true),
+            ) ?: bought,
+        )
+    }
+
     @Query("SELECT * FROM my_foods")
     suspend fun getMyFoods(): List<MyFood>
 

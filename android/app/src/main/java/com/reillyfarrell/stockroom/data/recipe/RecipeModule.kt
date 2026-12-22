@@ -16,9 +16,6 @@ interface RecipeModule {
     @Binds
     fun parser(parser: PrintedRecipeParser): RecipeParser
 
-    @Binds
-    fun reader(reader: PdfDocumentReader): DocumentReader
-
     companion object {
         @Provides
         fun dao(database: StockroomDatabase): RecipeDao = database.recipeDao()

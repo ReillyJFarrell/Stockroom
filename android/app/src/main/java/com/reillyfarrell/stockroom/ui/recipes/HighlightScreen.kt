@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
-import com.reillyfarrell.stockroom.data.recipe.PagePart
+import com.reillyfarrell.stockroom.data.document.PagePart
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 

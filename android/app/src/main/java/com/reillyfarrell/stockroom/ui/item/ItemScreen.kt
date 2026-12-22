@@ -12,12 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,11 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
-import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.food.Estimate
 import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
+import com.reillyfarrell.stockroom.ui.common.LocationField
 import com.reillyfarrell.stockroom.ui.common.formatDate
 import java.time.Instant
 import java.time.LocalDate
@@ -124,35 +119,6 @@ private fun NumberField(value: String, onChange: (String) -> Unit, label: String
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LocationField(selectedId: String?, locations: List<LocationWithCount>, onSelect: (String) -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
-        OutlinedTextField(
-            value = locations.find { it.id == selectedId }?.name.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.item_location)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            locations.forEach { location ->
-                DropdownMenuItem(
-                    text = { Text(location.name) },
-                    onClick = {
-                        onSelect(location.id)
-                        open = false
-                    },
-                )
-            }
-        }
-    }
 }
 
 @Composable

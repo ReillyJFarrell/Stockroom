@@ -58,6 +58,7 @@ class HomeScreenTest {
             state,
             onAddItem = { taps += "item" },
             onScan = { taps += "scan" },
+            onAddReceipt = { taps += "receipt" },
             onAddLocation = { taps += "location" },
             onOpenItem = { taps += it },
             onOpenAccount = if (account) ({ taps += "account" }) else null,
@@ -80,8 +81,8 @@ class HomeScreenTest {
         compose.onNodeWithText("None left").assertExists()
         compose.onNodeWithText("2 left").assertExists()
         listOf("Milk", "Scan").forEach { compose.onNodeWithText(it).performClick() }
-        listOf("Add item", "Account").forEach { compose.onNodeWithContentDescription(it).performClick() }
-        assertEquals(listOf("Milk", "scan", "item", "account"), taps)
+        listOf("Add item", "Add from a receipt", "Account").forEach { compose.onNodeWithContentDescription(it).performClick() }
+        assertEquals(listOf("Milk", "scan", "item", "receipt", "account"), taps)
     }
 
     @Test

@@ -95,7 +95,7 @@ class LocationScreensTest {
         val changes = mutableListOf<Int>()
         val state = LocationState("Pantry", listOf(itemRow("Rice", TODAY.plusDays(1)).item, itemRow("Tea", quantity = 0).item), TODAY)
         compose.setContent {
-            LocationContent(state, {}, {}, {}, {}, { _, change -> changes += change }, { error("Not empty") })
+            LocationContent(state, {}, {}, {}, {}, {}, { _, change -> changes += change }, { error("Not empty") })
         }
         compose.onNodeWithText("Expires tomorrow").assertExists()
         compose.onNodeWithContentDescription("Use one Rice").performClick()
@@ -111,7 +111,7 @@ class LocationScreensTest {
     fun `an empty location can be deleted`() {
         var deleted = false
         compose.setContent {
-            LocationContent(LocationState("Pantry", emptyList(), TODAY), {}, {}, {}, {}, { _, _ -> }, { deleted = true })
+            LocationContent(LocationState("Pantry", emptyList(), TODAY), {}, {}, {}, {}, {}, { _, _ -> }, { deleted = true })
         }
         compose.onNodeWithText("Nothing here yet.").assertExists()
         compose.onNodeWithContentDescription("Delete location").performClick()

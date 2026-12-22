@@ -32,13 +32,16 @@ fun AddButton(text: String, @DrawableRes icon: Int = R.drawable.ic_add, onClick:
 
 /** Scanning is quicker, so it gets the big button. */
 @Composable
-fun AddItemButtons(onScan: () -> Unit, onAddItem: () -> Unit) {
+fun AddItemButtons(onScan: () -> Unit, onAddReceipt: () -> Unit, onAddItem: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.End,
     ) {
         SmallFloatingActionButton(onClick = onAddItem) {
             Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_item))
+        }
+        SmallFloatingActionButton(onClick = onAddReceipt) {
+            Icon(painterResource(R.drawable.ic_receipt), stringResource(R.string.receipt_title))
         }
         AddButton(stringResource(R.string.scan), R.drawable.ic_scan, onClick = onScan)
     }

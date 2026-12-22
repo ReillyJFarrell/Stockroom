@@ -28,6 +28,7 @@ import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.receipt.ReceiptScreen
 import com.reillyfarrell.stockroom.ui.recipes.HighlightScreen
 import com.reillyfarrell.stockroom.ui.recipes.RecipeScreen
 import com.reillyfarrell.stockroom.ui.recipes.RecipesScreen
@@ -73,6 +74,10 @@ data class ItemRoute(
 @Serializable
 data class ScanRoute(val locationId: String? = null)
 
+/** For adding what's on a receipt. It starts with this location chosen, or else a fridge. */
+@Serializable
+data class ReceiptRoute(val locationId: String? = null)
+
 @Composable
 fun StockroomNavigation() {
     val navController = rememberNavController()
@@ -95,6 +100,7 @@ fun StockroomNavigation() {
                 HomeScreen(
                     onAddItem = { navController.navigate(ItemRoute()) },
                     onScan = { navController.navigate(ScanRoute()) },
+                    onAddReceipt = { navController.navigate(ReceiptRoute()) },
                     onAddLocation = { navController.openTab(LocationsRoute(adding = true)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
                     onOpenAccount = { navController.navigate(AccountRoute) },
@@ -119,6 +125,7 @@ fun StockroomNavigation() {
                     onBack = { navController.popBackStack() },
                     onAddItem = { navController.navigate(ItemRoute(locationId = it)) },
                     onScan = { navController.navigate(ScanRoute(locationId = it)) },
+                    onAddReceipt = { navController.navigate(ReceiptRoute(locationId = it)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
                 )
             }
@@ -127,6 +134,17 @@ fun StockroomNavigation() {
                 ScanScreen(
                     onBack = { navController.popBackStack() },
                     onAddItem = { navController.navigate(it.copy(locationId = locationId)) },
+                )
+            }
+            composable<ReceiptRoute> { entry ->
+                val from = entry.toRoute<ReceiptRoute>().locationId
+                ReceiptScreen(
+                    onBack = { navController.popBackStack() },
+                    // Shows where everything went, unless that's the screen behind this one.
+                    onAdded = { locationId ->
+                        navController.popBackStack()
+                        if (locationId != from) navController.navigate(LocationRoute(locationId))
+                    },
                 )
             }
             composable<AccountRoute> { AccountScreen(onBack = { navController.popBackStack() }) }

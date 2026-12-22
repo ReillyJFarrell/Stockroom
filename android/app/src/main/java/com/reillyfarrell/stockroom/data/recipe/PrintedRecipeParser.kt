@@ -1,5 +1,7 @@
 package com.reillyfarrell.stockroom.data.recipe
 
+import com.reillyfarrell.stockroom.data.document.PrintedDocument
+import com.reillyfarrell.stockroom.data.document.PrintedLine
 import javax.inject.Inject
 import kotlin.math.abs
 
