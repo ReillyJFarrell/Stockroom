@@ -2,6 +2,7 @@ package com.reillyfarrell.stockroom.ui.recipes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -31,7 +32,6 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemWithLocation
 import com.reillyfarrell.stockroom.data.recipe.CheckedIngredient
 import com.reillyfarrell.stockroom.data.recipe.Match
-import com.reillyfarrell.stockroom.data.recipe.Recipe
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.expiryText
 import java.time.LocalDate
@@ -49,7 +49,7 @@ fun RecipeScreen(onBack: () -> Unit, viewModel: RecipeViewModel = hiltViewModel(
 fun RecipeContent(
     state: RecipeState?,
     onBack: () -> Unit,
-    onSave: (name: String, ingredients: String) -> Unit,
+    onSave: (name: String, ingredients: String, directions: String) -> Unit,
     onDelete: () -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -68,9 +68,12 @@ fun RecipeContent(
         if (state == null) return@Scaffold
         Column(Modifier.padding(padding).imePadding().verticalScroll(rememberScrollState())) {
             if (editing) {
-                EditRecipe(state.checked.recipe) { name, ingredients ->
-                    onSave(name, ingredients)
-                    editing = false
+                val recipe = state.checked.recipe
+                RecipeForm(recipe.name, recipe.ingredients, recipe.directions) { name, ingredients, directions ->
+                    SaveButton(enabled = name.isNotBlank() && ingredients.isNotBlank()) {
+                        onSave(name, ingredients, directions)
+                        editing = false
+                    }
                 }
             } else {
                 Heading(stringResource(R.string.recipe_ingredients))
@@ -123,10 +126,17 @@ private fun whichItem(row: ItemWithLocation, today: LocalDate): String {
     return listOfNotNull(row.item.name, row.locationName, expiry).joinToString(" · ")
 }
 
+/** The fields of a recipe, with [buttons] below them that get what's typed. */
 @Composable
-private fun EditRecipe(recipe: Recipe, onSave: (name: String, ingredients: String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf(recipe.name) }
-    var ingredients by rememberSaveable { mutableStateOf(recipe.ingredients) }
+fun RecipeForm(
+    startName: String,
+    startIngredients: String,
+    startDirections: String,
+    buttons: @Composable ColumnScope.(name: String, ingredients: String, directions: String) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(startName) }
+    var ingredients by rememberSaveable { mutableStateOf(startIngredients) }
+    var directions by rememberSaveable { mutableStateOf(startDirections) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
             value = name,
@@ -141,10 +151,18 @@ private fun EditRecipe(recipe: Recipe, onSave: (name: String, ingredients: Strin
             supportingText = { Text(stringResource(R.string.recipe_one_per_line)) },
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(
-            onClick = { onSave(name, ingredients) },
-            enabled = name.isNotBlank() && ingredients.isNotBlank(),
+        OutlinedTextField(
+            value = directions,
+            onValueChange = { directions = it },
+            label = { Text(stringResource(R.string.recipe_directions)) },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.save)) }
+        )
+        buttons(name, ingredients, directions)
     }
 }
+
+@Composable
+fun SaveButton(enabled: Boolean, onClick: () -> Unit) =
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.save))
+    }

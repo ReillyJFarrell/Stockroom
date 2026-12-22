@@ -116,9 +116,30 @@
     <string name="recipe_nothing_found">No list of ingredients was found in that PDF.</string>
     <string name="recipe_cant_open">That PDF couldn\'t be opened. It may be damaged or have a password.</string>
     <plurals name="recipes_added">
-        <item quantity="one">Added %d recipe. Check the amounts against the PDF, because fractions can be misread.</item>
-        <item quantity="other">Added %d recipes. Check the amounts against the PDF, because fractions can be misread.</item>
+        <item quantity="one">Added %d recipe. You can highlight another.</item>
+        <item quantity="other">Added %d recipes. You can highlight another.</item>
     </plurals>
+    <string name="highlight_title">Highlight a recipe</string>
+    <string name="highlight_hint">Drag across a recipe to highlight it, or tap to highlight the whole page.</string>
+    <plurals name="highlight_ready">
+        <item quantity="one">Highlighted on %d page. How do you want to add it?</item>
+        <item quantity="other">Highlighted on %d pages. How do you want to add it?</item>
+    </plurals>
+    <string name="highlight_auto_scan">Auto scan</string>
+    <string name="highlight_add_manually">Add manually</string>
+    <string name="highlight_clear">Clear highlight</string>
+    <string name="highlight_scan_all">Scan the whole PDF</string>
+    <string name="highlight_whole_page">Highlight the whole page</string>
+    <string name="highlight_nothing_found">No words could be read there. Try highlighting more, or add it manually.</string>
+    <string name="highlight_page">Page %1$d of %2$d</string>
+    <string name="highlight_previous">Previous</string>
+    <string name="highlight_next">Next</string>
+    <string name="review_title">Check the recipe</string>
+    <string name="review_title_of">Check recipe %1$d of %2$d</string>
+    <string name="review_hint">This is what was found. Correct or add anything, then save. Look closely at fractions, because they can be misread.</string>
+    <string name="review_picture">The part you highlighted</string>
+    <string name="review_skip">Skip</string>
+    <string name="review_save_all">Save all the rest</string>
     <string name="recipe_ready">You can cook this</string>
     <plurals name="recipe_ready_with_swaps">
         <item quantity="one">You can cook this with %d swap</item>

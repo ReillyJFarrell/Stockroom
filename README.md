@@ -36,8 +36,9 @@ barcodes, works offline, and can sign in and sync. Next is putting the API onlin
   on the USDA's [FoodKeeper data](https://catalog-old.data.gov/dataset/fsis-foodkeeper-data).
   For food it doesn't know, you check off what's in it, and it goes by whichever part
   spoils first. It remembers your answer on that phone.
-- **Recipes.** Add a PDF, and the app reads its ingredients and lists what you can cook
-  with what you have. PDFs are read on the phone, and recipes aren't synced yet.
+- **Recipes.** Open a PDF and highlight a recipe, then scan it or type it in. You check
+  what was read before it's saved, and the app lists what you can cook with what you have.
+  PDFs are read on the phone, and recipes aren't synced yet.
 
 The full API is described in [`api/openapi.json`](api/openapi.json), which is
 generated from the same schemas that validate requests.

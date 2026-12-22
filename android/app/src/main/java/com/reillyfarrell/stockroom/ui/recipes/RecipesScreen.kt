@@ -1,16 +1,15 @@
 package com.reillyfarrell.stockroom.ui.recipes
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -29,36 +28,30 @@ import com.reillyfarrell.stockroom.data.recipe.CheckedRecipe
 import com.reillyfarrell.stockroom.ui.common.AddButton
 
 @Composable
-fun RecipesScreen(onOpenRecipe: (String) -> Unit, viewModel: RecipesViewModel = hiltViewModel()) {
+fun RecipesScreen(
+    onOpenRecipe: (String) -> Unit,
+    onOpenPdf: (Uri) -> Unit,
+    viewModel: RecipesViewModel = hiltViewModel(),
+) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
-    val importing by viewModel.importing.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pdf ->
-        if (pdf != null) viewModel.import(pdf)
+        if (pdf != null) onOpenPdf(pdf)
     }
-    RecipesContent(recipes, importing, onOpenRecipe, onImport = { picker.launch(arrayOf("application/pdf")) })
+    RecipesContent(recipes, onOpenRecipe, onAddPdf = { picker.launch(arrayOf("application/pdf")) })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipesContent(
     recipes: List<CheckedRecipe>?,
-    importing: ImportState,
     onOpenRecipe: (String) -> Unit,
-    onImport: () -> Unit,
+    onAddPdf: () -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.recipes)) }) },
-        floatingActionButton = {
-            if (importing != ImportState.Reading) {
-                AddButton(stringResource(R.string.recipe_import), onClick = onImport)
-            }
-        },
+        floatingActionButton = { AddButton(stringResource(R.string.recipe_import), onClick = onAddPdf) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            if (importing == ImportState.Reading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            importText(importing)?.let {
-                Text(it, Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
-            }
             if (recipes?.isEmpty() == true) {
                 Text(
                     stringResource(R.string.recipes_empty),
@@ -85,15 +78,6 @@ fun RecipesContent(
             }
         }
     }
-}
-
-@Composable
-private fun importText(state: ImportState): String? = when (state) {
-    ImportState.Idle -> null
-    ImportState.Reading -> stringResource(R.string.recipe_reading)
-    is ImportState.Added -> pluralStringResource(R.plurals.recipes_added, state.count, state.count)
-    ImportState.NothingFound -> stringResource(R.string.recipe_nothing_found)
-    ImportState.CantOpen -> stringResource(R.string.recipe_cant_open)
 }
 
 @Composable
