@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,10 +39,11 @@ fun HomeScreen(
     onScan: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
+    onOpenAccount: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, onAddItem, onScan, onAddLocation, onOpenItem)
+    HomeContent(state, onAddItem, onScan, onAddLocation, onOpenItem, onOpenAccount.takeIf { viewModel.canSignIn })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,9 +54,22 @@ fun HomeContent(
     onScan: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
+    /** Null hides the account button. */
+    onOpenAccount: (() -> Unit)?,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    if (onOpenAccount != null) {
+                        IconButton(onOpenAccount) {
+                            Icon(painterResource(R.drawable.ic_account), stringResource(R.string.account))
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             if (state?.hasLocations == true) {
                 AddItemButtons(onScan, onAddItem)

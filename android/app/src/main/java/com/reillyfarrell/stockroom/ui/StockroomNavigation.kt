@@ -23,6 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.reillyfarrell.stockroom.R
+import com.reillyfarrell.stockroom.ui.account.AccountScreen
 import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
@@ -38,6 +39,9 @@ data class LocationsRoute(val adding: Boolean = false)
 
 @Serializable
 data class LocationRoute(val id: String)
+
+@Serializable
+data object AccountRoute
 
 /** Without an id, the screen adds a new item. */
 @Serializable
@@ -77,6 +81,7 @@ fun StockroomNavigation() {
                     onScan = { navController.navigate(ScanRoute()) },
                     onAddLocation = { navController.openTab(LocationsRoute(adding = true)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
+                    onOpenAccount = { navController.navigate(AccountRoute) },
                 )
             }
             composable<LocationsRoute> { entry ->
@@ -100,6 +105,7 @@ fun StockroomNavigation() {
                     onAddItem = { navController.navigate(it.copy(locationId = locationId)) },
                 )
             }
+            composable<AccountRoute> { AccountScreen(onBack = { navController.popBackStack() }) }
             composable<ItemRoute> { ItemScreen(onDone = { navController.popBackStack() }) }
         }
         if (showTabs) {

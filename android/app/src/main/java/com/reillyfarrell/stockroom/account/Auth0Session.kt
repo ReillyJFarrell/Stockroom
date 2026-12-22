@@ -46,6 +46,9 @@ class Auth0Session @Inject constructor(@ApplicationContext context: Context) : S
                 .withAudience(BuildConfig.AUTH_AUDIENCE)
                 // offline_access asks for a refresh token, so people stay signed in.
                 .withScope("openid profile email offline_access")
+                // Asks who is signing in even if the browser remembers someone, so people can
+                // switch accounts.
+                .withParameters(mapOf("prompt" to "login"))
                 .await(context)
         } catch (e: AuthenticationException) {
             Log.w(TAG, "Sign-in failed", e)
