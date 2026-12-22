@@ -11,6 +11,8 @@ import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.data.food.Estimate
 import com.reillyfarrell.stockroom.data.food.Foods
+import com.reillyfarrell.stockroom.data.food.Makeup
+import com.reillyfarrell.stockroom.data.food.MyFood
 import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.ui.ItemRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,6 +40,8 @@ data class ItemForm(
     val expiresOn: LocalDate? = null,
     /** Where [expiresOn] came from, if the app worked it out. */
     val estimate: Estimate? = null,
+    /** Null unless the person can say what the food is made of. Empty until they have. */
+    val makeup: Makeup? = null,
     val barcode: String = "",
 ) {
     /** Null while something required is missing. */
@@ -80,10 +84,14 @@ class ItemViewModel @Inject constructor(
     /** Only new items get estimates, and only until the person sets or clears the date. */
     private var estimating = route.id == null
 
+    /** Foods the person has added, by [MyFood.name]. */
+    private var myFoods = emptyMap<String, Makeup>()
+
     init {
         viewModelScope.launch {
             val locations = repository.locations.first()
             val item = route.id?.let { repository.item(it) }
+            myFoods = repository.myFoods().associate { it.name to it.makeup() }
             val form = if (item == null) {
                 ItemForm(
                     name = route.name.orEmpty().take(MAX_NAME_LENGTH),
@@ -115,7 +123,21 @@ class ItemViewModel @Inject constructor(
 
     fun setExpiry(date: LocalDate?) {
         estimating = false
-        edit { copy(expiresOn = date, estimate = null) }
+        edit { copy(expiresOn = date, estimate = null, makeup = null) }
+    }
+
+    /** What the date would be based on if the food were made of this. */
+    fun guess(makeup: Makeup): Estimate? {
+        val state = _state.value
+        return state.form?.let { makeup.toFood(it.name.trim()).estimate(it.storage(state.locations)) }
+    }
+
+    /** Remembers the food, so it's recognized from now on. */
+    fun addFood(makeup: Makeup) {
+        val food = MyFood(_state.value.form?.name ?: return, makeup)
+        myFoods = myFoods + (food.name to makeup)
+        edit { this }
+        viewModelScope.launch { repository.saveMyFood(food) }
     }
 
     fun setBarcode(text: String) = edit {
@@ -155,11 +177,18 @@ class ItemViewModel @Inject constructor(
     /** Counts from today, the day the item was scanned or typed in. */
     private fun ItemForm.withEstimate(locations: List<LocationWithCount>): ItemForm {
         if (!estimating) return this
-        val food = route.food?.let(Foods::named) ?: Foods.find(name)
-        val storage = locations.find { it.id == locationId }?.let { Storage.of(it.name) }
-        val estimate = food?.estimate(storage)
-        return copy(expiresOn = estimate?.let { LocalDate.now(clock).plus(it.lasts) }, estimate = estimate)
+        val known = route.food?.let(Foods::named) ?: Foods.find(name)
+        val mine = myFoods[MyFood.keyFor(name)]
+        val estimate = (known ?: mine?.toFood(name.trim()))?.estimate(storage(locations))
+        return copy(
+            expiresOn = estimate?.let { LocalDate.now(clock).plus(it.lasts) },
+            estimate = estimate,
+            makeup = if (known == null && name.isNotBlank()) mine ?: Makeup() else null,
+        )
     }
+
+    private fun ItemForm.storage(locations: List<LocationWithCount>): Storage? =
+        locations.find { it.id == locationId }?.let { Storage.of(it.name) }
 
     /** Null if the text isn't a count the API would accept. */
     private fun asCount(text: String): String? =

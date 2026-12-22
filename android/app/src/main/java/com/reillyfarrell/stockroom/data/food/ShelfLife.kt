@@ -43,8 +43,6 @@ class Food internal constructor(val name: String, private val times: Map<Storage
         } ?: return null
         return Estimate(name, times.getValue(storage), storage)
     }
-
-    private fun Period.roughDays() = toTotalMonths() * 30 + days
 }
 
 /** Works out which food something is from its name. */
@@ -116,11 +114,16 @@ object Foods {
         val aliases = names.removeSuffix("*").split(',').map(String::trim)
         val times = mapOf(Storage.ROOM to room, Storage.FRIDGE to fridge, Storage.FREEZER to freezer)
             .filterValues { it != "-" }
-            .mapValues { (_, time) -> Period.parse("P$time") }
+            .mapValues { (_, time) -> parseTime(time) }
         val food = Food(aliases.first(), times)
         return aliases.map { Phrase(wordsIn(it), food) }
     }
 }
+
+internal fun Period.roughDays() = toTotalMonths() * 30 + days
+
+/** Reads times written like "3d" or "6m". */
+internal fun parseTime(text: String): Period = Period.parse("P$text")
 
 private val accents = Regex("""\p{M}+""")
 private val notLetters = Regex("[^a-z]+")

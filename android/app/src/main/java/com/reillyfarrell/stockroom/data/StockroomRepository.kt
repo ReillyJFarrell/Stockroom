@@ -1,5 +1,6 @@
 package com.reillyfarrell.stockroom.data
 
+import com.reillyfarrell.stockroom.data.food.MyFood
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
@@ -60,6 +61,11 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     suspend fun deleteItem(id: String) = dao.markItemDeleted(id)
 
     suspend fun changeQuantity(id: String, change: Int) = dao.changeQuantity(id, change)
+
+    suspend fun myFoods(): List<MyFood> = dao.getMyFoods()
+
+    /** Replaces what was saved under the same name. */
+    suspend fun saveMyFood(food: MyFood) = dao.saveMyFood(food)
 }
 
 private fun ItemDetails.toEntity(id: String, sync: SyncState) = ItemEntity(

@@ -34,6 +34,8 @@ barcodes, works offline, and can sign in and sync. Next is putting the API onlin
   it's added. The app works out what the food is from its name or Open Food Facts
   categories, and how it's stored from the name of its location. The times are based
   on the USDA's [FoodKeeper data](https://catalog-old.data.gov/dataset/fsis-foodkeeper-data).
+  For food it doesn't know, you check off what's in it, and it goes by whichever part
+  spoils first. It remembers your answer on that phone.
 
 The full API is described in [`api/openapi.json`](api/openapi.json), which is
 generated from the same schemas that validate requests.

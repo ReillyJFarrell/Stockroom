@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.reillyfarrell.stockroom.data.food.MyFood
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -110,4 +111,10 @@ interface StockroomDao {
         """,
     )
     suspend fun changeQuantity(id: String, change: Int)
+
+    @Query("SELECT * FROM my_foods")
+    suspend fun getMyFoods(): List<MyFood>
+
+    @Upsert
+    suspend fun saveMyFood(food: MyFood)
 }

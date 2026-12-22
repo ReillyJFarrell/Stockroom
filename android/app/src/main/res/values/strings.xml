@@ -68,6 +68,28 @@
         <item quantity="one">%d year</item>
         <item quantity="other">%d years</item>
     </plurals>
+    <string name="food_unknown">Stockroom doesn\'t know this one. If it\'s food, say what\'s in it to get an expiry date.</string>
+    <string name="food_add">Add this food</string>
+    <string name="food_change">Change what\'s in it</string>
+    <string name="food_title">What\'s in %s?</string>
+    <string name="food_hint">Check everything that applies.</string>
+    <string name="food_keep_cold">This usually needs a fridge or freezer, so there\'s no date for where it is now.</string>
+    <string name="food_sealed">Sealed can, jar or pouch that doesn\'t need a fridge</string>
+    <string name="ingredient_raw_meat">Raw meat or poultry</string>
+    <string name="ingredient_raw_fish">Raw fish or seafood</string>
+    <string name="ingredient_cooked_meat">Cooked meat, poultry or fish</string>
+    <string name="ingredient_eggs">Eggs</string>
+    <string name="ingredient_milk">Milk, cream, yogurt or soft cheese</string>
+    <string name="ingredient_hard_cheese">Hard cheese or butter</string>
+    <string name="ingredient_fruit">Fresh fruit</string>
+    <string name="ingredient_vegetables">Vegetables or fresh herbs</string>
+    <string name="ingredient_cooked_grains">Cooked rice, pasta, beans or potatoes</string>
+    <string name="ingredient_bread">Bread, cake or pastry</string>
+    <string name="ingredient_dry_grains">Flour, oats or other dry grains</string>
+    <string name="ingredient_nuts">Nuts or seeds</string>
+    <string name="ingredient_dried_fruit">Dried fruit</string>
+    <string name="ingredient_oil">Oil</string>
+    <string name="ingredient_sugar">Sugar, honey or chocolate</string>
     <string name="item_barcode">Barcode</string>
 
     <string name="scan">Scan</string>

@@ -7,12 +7,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomDatabase
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.food.Ingredient
+import com.reillyfarrell.stockroom.data.food.Makeup
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -98,5 +101,34 @@ class ItemViewModelTest {
         val viewModel = open("id" to id)
         viewModel.setName("Eggs")
         assertNull(viewModel.form.expiresOn)
+    }
+
+    @Test
+    fun `an unknown food can be added, and is known from then on`() = runBlocking {
+        val fridge = repository.addLocation("Fridge")
+        val stew = Makeup(setOf(Ingredient.COOKED_MEAT, Ingredient.VEGETABLES))
+        val viewModel = open("name" to "Bigos", "locationId" to fridge)
+        assertEquals(Makeup(), viewModel.form.makeup)
+        assertNull(viewModel.form.expiresOn)
+
+        viewModel.addFood(stew)
+        assertEquals(LocalDate.of(2026, 12, 25), viewModel.form.expiresOn)
+        withTimeout(5_000) { while (repository.myFoods().isEmpty()) delay(10) }
+
+        val next = open("name" to "bigos ", "locationId" to fridge)
+        assertEquals(LocalDate.of(2026, 12, 25), next.form.expiresOn)
+        assertEquals(stew, next.form.makeup)
+    }
+
+    @Test
+    fun `only unknown names can be added`() = runBlocking {
+        val viewModel = open("locationId" to repository.addLocation("Fridge"))
+        assertNull(viewModel.form.makeup)
+        viewModel.setName("Milk")
+        assertNull(viewModel.form.makeup)
+        viewModel.setName("Bigos")
+        assertNotNull(viewModel.form.makeup)
+        viewModel.setExpiry(LocalDate.of(2027, 1, 5))
+        assertNull(viewModel.form.makeup)
     }
 }

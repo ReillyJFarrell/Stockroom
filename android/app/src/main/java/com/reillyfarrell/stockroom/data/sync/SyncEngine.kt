@@ -68,6 +68,7 @@ class SyncEngine(
     private suspend fun removeEverything() = database.withTransaction {
         dao.clearItems()
         dao.clearLocations()
+        dao.clearMyFoods()
         dao.clearProgress()
     }
 

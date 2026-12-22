@@ -21,6 +21,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.food.Estimate
+import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.formatDate
@@ -88,6 +90,7 @@ fun ItemScreen(onDone: () -> Unit, viewModel: ItemViewModel = hiltViewModel()) {
             LocationField(form.locationId, state.locations, viewModel::setLocation)
             NumberField(form.quantity, viewModel::setQuantity, stringResource(R.string.item_quantity))
             ExpiryField(form.expiresOn, form.estimate, viewModel::setExpiry)
+            form.makeup?.let { AddFood(form.name.trim(), it, viewModel::guess, viewModel::addFood) }
             NumberField(
                 form.lowStockThreshold,
                 viewModel::setLowStockThreshold,
@@ -188,8 +191,34 @@ private fun ExpiryField(date: LocalDate?, estimate: Estimate?, onChange: (LocalD
     }
 }
 
+/** Offers to work out a date for a food the app doesn't know, or to correct an earlier answer. */
 @Composable
-private fun estimateText(estimate: Estimate): String {
+private fun AddFood(name: String, makeup: Makeup, guess: (Makeup) -> Estimate?, onSave: (Makeup) -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    Column {
+        if (makeup.isEmpty) {
+            Text(stringResource(R.string.food_unknown), style = MaterialTheme.typography.bodyMedium)
+        }
+        OutlinedButton(onClick = { asking = true }) {
+            Text(stringResource(if (makeup.isEmpty) R.string.food_add else R.string.food_change))
+        }
+    }
+    if (asking) {
+        AddFoodDialog(
+            name,
+            makeup,
+            guess,
+            onDismiss = { asking = false },
+            onSave = {
+                asking = false
+                onSave(it)
+            },
+        )
+    }
+}
+
+@Composable
+internal fun estimateText(estimate: Estimate): String {
     val lasts = estimate.lasts
     val (unit, count) = when {
         lasts.years > 0 -> R.plurals.years to lasts.years
