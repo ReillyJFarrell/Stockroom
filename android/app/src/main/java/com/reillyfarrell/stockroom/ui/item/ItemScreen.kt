@@ -42,8 +42,12 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.food.Estimate
 import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.Storage
+import com.reillyfarrell.stockroom.data.measure.Amount
+import com.reillyfarrell.stockroom.data.measure.Measure
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.LocationField
+import com.reillyfarrell.stockroom.ui.common.MeasureDialog
+import com.reillyfarrell.stockroom.ui.common.amountText
 import com.reillyfarrell.stockroom.ui.common.formatDate
 import java.time.Instant
 import java.time.LocalDate
@@ -84,6 +88,7 @@ fun ItemScreen(onDone: () -> Unit, viewModel: ItemViewModel = hiltViewModel()) {
             )
             LocationField(form.locationId, state.locations, viewModel::setLocation)
             NumberField(form.quantity, viewModel::setQuantity, stringResource(R.string.item_quantity))
+            MeasureField(form.name, form.measure, viewModel::setMeasure)
             ExpiryField(form.expiresOn, form.estimate, viewModel::setExpiry)
             form.makeup?.let { AddFood(form.name.trim(), it, viewModel::guess, viewModel::addFood) }
             NumberField(
@@ -119,6 +124,44 @@ private fun NumberField(value: String, onChange: (String) -> Unit, label: String
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** For things used a little at a time, which a quantity alone can't keep track of. */
+@Composable
+private fun MeasureField(name: String, measure: Measure?, onChange: (Measure?) -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.measure_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                if (measure == null) {
+                    stringResource(R.string.measure_off)
+                } else {
+                    stringResource(
+                        R.string.measure_left_of,
+                        amountText(Amount(measure.left, measure.unit).friendly()),
+                        amountText(Amount(measure.size, measure.unit)),
+                    )
+                },
+            )
+        }
+        if (measure != null) {
+            TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.measure_stop)) }
+        }
+        TextButton(onClick = { asking = true }, enabled = name.isNotBlank()) {
+            Text(stringResource(if (measure == null) R.string.measure_set else R.string.cook_change))
+        }
+    }
+    if (asking) {
+        MeasureDialog(name.trim(), measure, wanted = null, onDismiss = { asking = false }) {
+            asking = false
+            onChange(it)
+        }
+    }
 }
 
 @Composable

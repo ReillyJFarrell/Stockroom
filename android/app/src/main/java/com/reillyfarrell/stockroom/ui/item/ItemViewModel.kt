@@ -14,6 +14,7 @@ import com.reillyfarrell.stockroom.data.food.Foods
 import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.MyFood
 import com.reillyfarrell.stockroom.data.food.Storage
+import com.reillyfarrell.stockroom.data.measure.Measure
 import com.reillyfarrell.stockroom.ui.ItemRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -43,6 +44,8 @@ data class ItemForm(
     /** Null unless the person can say what the food is made of. Empty until they have. */
     val makeup: Makeup? = null,
     val barcode: String = "",
+    /** How full it is, for things used a little at a time. */
+    val measure: Measure? = null,
 ) {
     /** Null while something required is missing. */
     fun toDetails(): ItemDetails? {
@@ -106,6 +109,7 @@ class ItemViewModel @Inject constructor(
                     lowStockThreshold = item.lowStockThreshold?.toString().orEmpty(),
                     expiresOn = item.expiresOn,
                     barcode = item.barcode.orEmpty(),
+                    measure = repository.measure(item.id),
                 )
             }
             _state.update { it.copy(locations = locations, form = form.withEstimate(locations)) }
@@ -144,10 +148,15 @@ class ItemViewModel @Inject constructor(
         copy(barcode = text.filter { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' || it == '-' }.take(MAX_BARCODE_LENGTH))
     }
 
+    /** Null stops measuring it. */
+    fun setMeasure(measure: Measure?) = edit { copy(measure = measure) }
+
     fun save() {
-        val details = _state.value.form?.toDetails() ?: return
+        val form = _state.value.form ?: return
+        val details = form.toDetails() ?: return
         finishWith {
-            if (route.id == null) repository.addItem(details) else repository.updateItem(route.id, details)
+            val id = route.id?.also { repository.updateItem(it, details) } ?: repository.addItem(details)
+            if (form.measure == null) repository.removeMeasure(id) else repository.saveMeasure(form.measure.copy(itemId = id))
         }
     }
 

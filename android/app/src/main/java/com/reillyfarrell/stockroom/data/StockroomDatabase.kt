@@ -6,6 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.reillyfarrell.stockroom.data.food.MyFood
+import com.reillyfarrell.stockroom.data.measure.Measure
 import com.reillyfarrell.stockroom.data.recipe.Recipe
 import com.reillyfarrell.stockroom.data.recipe.RecipeDao
 import com.reillyfarrell.stockroom.data.sync.SyncDao
@@ -14,12 +15,13 @@ import java.time.Instant
 import java.time.LocalDate
 
 @Database(
-    entities = [LocationEntity::class, ItemEntity::class, SyncProgress::class, MyFood::class, Recipe::class],
-    version = 4,
+    entities = [LocationEntity::class, ItemEntity::class, SyncProgress::class, MyFood::class, Recipe::class, Measure::class],
+    version = 5,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(DateConverters::class)

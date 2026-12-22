@@ -1,6 +1,9 @@
 package com.reillyfarrell.stockroom.data
 
 import com.reillyfarrell.stockroom.data.food.MyFood
+import com.reillyfarrell.stockroom.data.measure.Amount
+import com.reillyfarrell.stockroom.data.measure.Measure
+import com.reillyfarrell.stockroom.data.measure.Use
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
@@ -61,11 +64,26 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     suspend fun updateItem(id: String, details: ItemDetails) {
         val current = dao.getItem(id) ?: return
         dao.saveItem(details.toEntity(id, current.sync.copy(dirty = true)))
+        dao.refillEmpty()
     }
 
     suspend fun deleteItem(id: String) = dao.markItemDeleted(id)
 
     suspend fun changeQuantity(id: String, change: Int) = dao.changeQuantity(id, change)
+
+    val measures: Flow<List<Measure>> = dao.observeMeasures()
+
+    suspend fun measure(itemId: String): Measure? = dao.getMeasure(itemId)
+
+    suspend fun saveMeasure(measure: Measure) = dao.saveMeasure(measure)
+
+    suspend fun removeMeasure(itemId: String) = dao.removeMeasure(itemId)
+
+    /** Includes items that have run out. */
+    fun items(ids: List<String>): Flow<List<ItemWithLocation>> = dao.observeItems(ids)
+
+    /** Subtracts what was cooked with, and says how much of each amount there really was. */
+    suspend fun use(uses: List<Use>): List<Amount?> = dao.use(uses)
 
     suspend fun myFoods(): List<MyFood> = dao.getMyFoods()
 

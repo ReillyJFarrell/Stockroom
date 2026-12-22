@@ -6,10 +6,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,13 +33,14 @@ import com.reillyfarrell.stockroom.ui.common.AddButton
 fun RecipesScreen(
     onOpenRecipe: (String) -> Unit,
     onOpenPdf: (Uri) -> Unit,
+    onCook: () -> Unit,
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pdf ->
         if (pdf != null) onOpenPdf(pdf)
     }
-    RecipesContent(recipes, onOpenRecipe, onAddPdf = { picker.launch(arrayOf("application/pdf")) })
+    RecipesContent(recipes, onOpenRecipe, onAddPdf = { picker.launch(arrayOf("application/pdf")) }, onCook)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +49,7 @@ fun RecipesContent(
     recipes: List<CheckedRecipe>?,
     onOpenRecipe: (String) -> Unit,
     onAddPdf: () -> Unit,
+    onCook: () -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.recipes)) }) },
@@ -58,6 +62,11 @@ fun RecipesContent(
                     Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (!recipes.isNullOrEmpty()) {
+                FilledTonalButton(onClick = onCook, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    Text(stringResource(R.string.cook_title))
+                }
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                 items(recipes.orEmpty(), key = { it.recipe.id }) { checked ->
@@ -81,7 +90,7 @@ fun RecipesContent(
 }
 
 @Composable
-private fun readiness(recipe: CheckedRecipe): String = when {
+internal fun readiness(recipe: CheckedRecipe): String = when {
     recipe.ingredients.isEmpty() -> stringResource(R.string.recipe_no_ingredients)
     recipe.missing.isNotEmpty() -> pluralStringResource(
         R.plurals.recipe_missing,

@@ -16,10 +16,20 @@ import androidx.compose.ui.unit.dp
 import com.reillyfarrell.stockroom.R
 
 @Composable
-fun QuantityStepper(name: String, quantity: Int, min: Int = 0, onChange: (change: Int) -> Unit) {
+fun QuantityStepper(name: String, quantity: Int, min: Int = 0, onChange: (change: Int) -> Unit) = QuantityStepper(
+    quantity,
+    less = stringResource(R.string.use_one, name),
+    more = stringResource(R.string.add_one, name),
+    range = min..Int.MAX_VALUE,
+    onChange,
+)
+
+/** [less] and [more] say what the buttons do, for screen readers. */
+@Composable
+fun QuantityStepper(quantity: Int, less: String, more: String, range: IntRange, onChange: (change: Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onChange(-1) }, enabled = quantity > min) {
-            Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.use_one, name))
+        IconButton(onClick = { onChange(-1) }, enabled = quantity > range.first) {
+            Icon(painterResource(R.drawable.ic_remove), less)
         }
         Text(
             quantity.toString(),
@@ -27,8 +37,8 @@ fun QuantityStepper(name: String, quantity: Int, min: Int = 0, onChange: (change
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        IconButton(onClick = { onChange(1) }) {
-            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_one, name))
+        IconButton(onClick = { onChange(1) }, enabled = quantity < range.last) {
+            Icon(painterResource(R.drawable.ic_add), more)
         }
     }
 }
