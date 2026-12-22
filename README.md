@@ -1,10 +1,10 @@
 # Stockroom
 
-A home inventory app. Scan the barcode on anything you own, and Stockroom
-keeps track of what you have, where it is, and when it expires or runs low.
+A home inventory app. Scan the barcode on anything you own, or a whole
+receipt, and Stockroom keeps track of what you have, where it is, and when it expires or runs low.
 
 **Status:** in progress. The API is written. The Android app scans
-barcodes, works offline, and can sign in and sync. Next is putting the API online.
+barcodes and receipts, works offline, and can sign in and sync. Next is putting the API online.
 
 ## Layout
 
@@ -30,6 +30,9 @@ barcodes, works offline, and can sign in and sync. Next is putting the API onlin
   [Open Food Facts](https://world.openfoodfacts.org). For things without a
   barcode, it suggests names from what it recognizes and from the print on the
   package. Pictures never leave the phone.
+- **Receipts.** Take a photo of a receipt, or upload a picture or PDF, to add everything on it
+  at once. You check the names, amounts and places before anything is saved. Receipts are
+  read on the phone, and the photo is deleted afterwards.
 - **Expiry estimates.** New food gets a suggested expiry date, counted from the day
   it's added. The app works out what the food is from its name or Open Food Facts
   categories, and how it's stored from the name of its location. The times are based

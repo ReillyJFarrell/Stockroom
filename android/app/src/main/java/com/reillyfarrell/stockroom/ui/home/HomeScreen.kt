@@ -37,13 +37,22 @@ import com.reillyfarrell.stockroom.ui.common.expiryText
 fun HomeScreen(
     onAddItem: () -> Unit,
     onScan: () -> Unit,
+    onAddReceipt: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
     onOpenAccount: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, onAddItem, onScan, onAddLocation, onOpenItem, onOpenAccount.takeIf { viewModel.canSignIn })
+    HomeContent(
+        state,
+        onAddItem,
+        onScan,
+        onAddReceipt,
+        onAddLocation,
+        onOpenItem,
+        onOpenAccount.takeIf { viewModel.canSignIn },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +61,7 @@ fun HomeContent(
     state: HomeState?,
     onAddItem: () -> Unit,
     onScan: () -> Unit,
+    onAddReceipt: () -> Unit,
     onAddLocation: () -> Unit,
     onOpenItem: (String) -> Unit,
     /** Null hides the account button. */
@@ -72,7 +82,7 @@ fun HomeContent(
         },
         floatingActionButton = {
             if (state?.hasLocations == true) {
-                AddItemButtons(onScan, onAddItem)
+                AddItemButtons(onScan, onAddReceipt, onAddItem)
             }
         },
     ) { padding ->
@@ -82,7 +92,7 @@ fun HomeContent(
             else -> LazyColumn(
                 Modifier.padding(padding),
                 // Leaves room to scroll the last row out from under the buttons.
-                contentPadding = PaddingValues(bottom = 152.dp),
+                contentPadding = PaddingValues(bottom = 204.dp),
             ) {
                 section(R.string.expiring_soon, R.string.nothing_expiring, state.expiringSoon, onOpenItem) {
                     it.item.expiresOn?.let { date -> expiryText(date, state.today) }.orEmpty()

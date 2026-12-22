@@ -6,9 +6,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.reillyfarrell.stockroom.data.recipe.DocumentReader
-import com.reillyfarrell.stockroom.data.recipe.OpenDocument
-import com.reillyfarrell.stockroom.data.recipe.PagePart
+import com.reillyfarrell.stockroom.data.document.DocumentReader
+import com.reillyfarrell.stockroom.data.document.OpenDocument
+import com.reillyfarrell.stockroom.data.document.PagePart
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import com.reillyfarrell.stockroom.data.recipe.RecipeParser
 import com.reillyfarrell.stockroom.data.recipe.RecipeRepository

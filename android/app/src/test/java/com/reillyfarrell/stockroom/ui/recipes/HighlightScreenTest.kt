@@ -14,7 +14,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.reillyfarrell.stockroom.data.recipe.PagePart
+import com.reillyfarrell.stockroom.data.document.PagePart
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import org.junit.Assert.assertEquals
 import org.junit.Rule

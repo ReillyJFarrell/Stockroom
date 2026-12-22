@@ -54,6 +54,10 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
         return id
     }
 
+    /** Adds to what's already there, so buying something again doesn't list it twice. */
+    suspend fun stockUp(items: List<ItemDetails>) =
+        dao.stockUp(items.map { it.toEntity(UUID.randomUUID().toString(), SyncState()) })
+
     suspend fun updateItem(id: String, details: ItemDetails) {
         val current = dao.getItem(id) ?: return
         dao.saveItem(details.toEntity(id, current.sync.copy(dirty = true)))

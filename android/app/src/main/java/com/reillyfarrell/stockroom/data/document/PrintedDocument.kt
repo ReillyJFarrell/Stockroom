@@ -1,4 +1,4 @@
-package com.reillyfarrell.stockroom.data.recipe
+package com.reillyfarrell.stockroom.data.document
 
 import android.graphics.Bitmap
 import android.net.Uri

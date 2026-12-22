@@ -109,6 +109,31 @@
     <string name="item_name_not_found">No name found for this barcode. Type one and it will be saved.</string>
     <string name="item_name_offline">Couldn\'t look up this barcode. Type a name for now.</string>
 
+    <string name="receipt_title">Add from a receipt</string>
+    <string name="receipt_intro">Add everything you bought at once. Lay the receipt flat in good light, with the item names and prices in view.</string>
+    <string name="receipt_take_photo">Take a photo</string>
+    <string name="receipt_upload">Upload a picture or PDF</string>
+    <string name="receipt_privacy">Receipts are read on your phone and never leave it.</string>
+    <string name="receipt_reading">Reading the receipt…</string>
+    <string name="receipt_nothing_found">No items were found. Make sure the names and prices are sharp and in view, then try again.</string>
+    <string name="receipt_cant_open">That file couldn\'t be opened. It may be damaged or have a password.</string>
+    <string name="receipt_needs_camera">Stockroom isn\'t allowed to use the camera. You can change that in the phone\'s settings, or upload a picture instead.</string>
+    <string name="receipt_no_camera">No camera app is available. You can upload a picture instead.</string>
+    <string name="receipt_check">Check the items</string>
+    <string name="receipt_check_hint">Correct any names that were misread, and uncheck what you don\'t want to add. Expiry dates are estimates that you can change later.</string>
+    <string name="receipt_location">Put them in</string>
+    <string name="receipt_goes_in">In %s</string>
+    <string name="receipt_include">Include %s</string>
+    <string name="receipt_printed">On the receipt: %s</string>
+    <string name="receipt_estimate">%s (estimate)</string>
+    <string name="receipt_add_missing">Add a missing item</string>
+    <string name="receipt_photo_more">Photograph more of the receipt</string>
+    <string name="receipt_upload_more">Upload more</string>
+    <plurals name="receipt_add">
+        <item quantity="one">Add %d item</item>
+        <item quantity="other">Add %d items</item>
+    </plurals>
+
     <string name="recipes">Recipes</string>
     <string name="recipe_import">Add PDF</string>
     <string name="recipes_empty">Add a PDF of a recipe, and Stockroom checks which ingredients you have.</string>

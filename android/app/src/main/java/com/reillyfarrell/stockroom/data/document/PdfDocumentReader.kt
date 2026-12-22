@@ -1,4 +1,4 @@
-package com.reillyfarrell.stockroom.data.recipe
+package com.reillyfarrell.stockroom.data.document
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -9,19 +9,11 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.core.graphics.createBitmap
-import com.google.android.gms.tasks.Tasks
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.ExecutionException
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 
 /** Enough for small print, without using too much memory. */
 private const val PICTURE_WIDTH = 1_600
@@ -64,17 +56,13 @@ private class OpenPdf(
     override suspend fun picture(part: PagePart): Bitmap = reading { file.render { it.draw(part) } }
 
     override suspend fun read(parts: List<PagePart>): PrintedDocument = reading {
-        val pages = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
+        val pages = recognizer().use { recognizer ->
             file.render { pdf ->
                 parts.map { part ->
                     ensureActive()
                     val bitmap = pdf.draw(part)
                     try {
-                        Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).textBlocks
-                            .flatMap { it.lines }
-                            .mapNotNull { line ->
-                                line.boundingBox?.let { PrintedLine(line.text, it.left, it.top, it.right, it.bottom) }
-                            }
+                        recognizer.linesIn(bitmap)
                     } finally {
                         bitmap.recycle()
                     }
@@ -110,13 +98,3 @@ private class OpenPdf(
 
 private inline fun <T> File.render(use: (PdfRenderer) -> T): T =
     PdfRenderer(ParcelFileDescriptor.open(this, ParcelFileDescriptor.MODE_READ_ONLY)).use(use)
-
-private suspend fun <T> reading(read: suspend CoroutineScope.() -> T): T = withContext(Dispatchers.IO) {
-    try {
-        read()
-    } catch (e: SecurityException) {
-        throw IOException("The file is locked", e)
-    } catch (e: ExecutionException) {
-        throw IOException("Couldn't read a page", e)
-    }
-}
