@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomDatabase
 import com.reillyfarrell.stockroom.data.StockroomRepository
@@ -130,5 +131,66 @@ class ItemViewModelTest {
         assertNotNull(viewModel.form.makeup)
         viewModel.setExpiry(LocalDate.of(2027, 1, 5))
         assertNull(viewModel.form.makeup)
+    }
+
+    @Test
+    fun `saves a new item once, however often save is tapped`() = runBlocking {
+        val pantry = repository.addLocation("Pantry")
+        val viewModel = open("locationId" to pantry, "barcode" to "123")
+        viewModel.save()
+        assertEquals(false, viewModel.state.value.done)
+
+        viewModel.setName("  Batteries ")
+        viewModel.setQuantity("4")
+        viewModel.setLowStockThreshold("2")
+        repeat(2) { viewModel.save() }
+        withTimeout(5_000) { viewModel.state.first { it.done } }
+
+        val saved = repository.itemsIn(pantry).first().single()
+        assertEquals(
+            ItemDetails(pantry, "Batteries", 4, "123", 2, null),
+            ItemDetails(saved.locationId, saved.name, saved.quantity, saved.barcode, saved.lowStockThreshold, saved.expiresOn),
+        )
+    }
+
+    @Test
+    fun `changes and deletes a saved item`() = runBlocking {
+        val pantry = repository.addLocation("Pantry")
+        val id = repository.addItem(ItemDetails(pantry, "Rice", 2, "123", 1, LocalDate.of(2027, 1, 5)))
+        val editing = open("id" to id)
+        assertEquals(ItemForm("Rice", pantry, "2", "1", LocalDate.of(2027, 1, 5), barcode = "123"), editing.form)
+        editing.setName("Brown rice")
+        editing.save()
+        withTimeout(5_000) { editing.state.first { it.done } }
+        assertEquals("Brown rice", repository.item(id)?.name)
+
+        val deleting = open("id" to id)
+        deleting.delete()
+        withTimeout(5_000) { deleting.state.first { it.done } }
+        assertNull(repository.item(id))
+    }
+
+    @Test
+    fun `fields only take what the API accepts`() = runBlocking {
+        val viewModel = open("locationId" to repository.addLocation("Pantry"))
+        viewModel.setQuantity("12")
+        listOf("-1", "1.5", "two", "1000001").forEach(viewModel::setQuantity)
+        assertEquals("12", viewModel.form.quantity)
+        viewModel.setQuantity("")
+        assertEquals("", viewModel.form.quantity)
+        viewModel.setName("Rice")
+        assertNull(viewModel.form.toDetails())
+        viewModel.setBarcode("ab 12-3!" + "9".repeat(100))
+        assertEquals("ab12-3" + "9".repeat(58), viewModel.form.barcode)
+        viewModel.setName("x".repeat(300))
+        assertEquals(200, viewModel.form.name.length)
+    }
+
+    @Test
+    fun `a scan without a name says why`() = runBlocking {
+        assertNull(open().state.value.nameHint)
+        assertNull(open("barcode" to "1", "name" to "Rice").state.value.nameHint)
+        assertEquals(R.string.item_name_not_found, open("barcode" to "1").state.value.nameHint)
+        assertEquals(R.string.item_name_offline, open("barcode" to "1", "lookupFailed" to true).state.value.nameHint)
     }
 }

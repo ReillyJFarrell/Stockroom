@@ -37,6 +37,8 @@ android {
     }
 
     buildTypes {
+        // For createDebugUnitTestCoverageReport.
+        debug { enableUnitTestCoverage = true }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -61,6 +63,12 @@ android {
         unitTests.isIncludeAndroidResources = true
         // The sync tests only run when this is set, so changing it must run them again.
         unitTests.all {
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+            // Robolectric loads classes in a way that coverage otherwise ignores.
+            it.extensions.configure<JacocoTaskExtension> {
+                isIncludeNoLocationClasses = true
+                excludes = listOf("jdk.internal.*")
+            }
             it.inputs.property("testApi", providers.environmentVariable("STOCKROOM_TEST_API").orElse(""))
         }
     }
@@ -108,6 +116,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.robolectric)
