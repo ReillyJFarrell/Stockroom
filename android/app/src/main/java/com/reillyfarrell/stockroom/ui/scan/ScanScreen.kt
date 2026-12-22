@@ -8,12 +8,16 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +25,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,6 +55,7 @@ import com.reillyfarrell.stockroom.ui.common.BackTopBar
 @Composable
 fun ScanScreen(onBack: () -> Unit, onAddItem: (ItemRoute) -> Unit, viewModel: ScanViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     LaunchedEffect(state) {
         (state as? ScanState.AddItem)?.let {
             onAddItem(it.route)
@@ -58,6 +64,8 @@ fun ScanScreen(onBack: () -> Unit, onAddItem: (ItemRoute) -> Unit, viewModel: Sc
     }
     ScanContent(
         state = state,
+        suggestions = suggestions,
+        onPickSuggestion = viewModel::pickSuggestion,
         onBack = onBack,
         onTypeInstead = { onAddItem(ItemRoute()) },
         onAddOne = viewModel::addOne,
@@ -69,7 +77,12 @@ fun ScanScreen(onBack: () -> Unit, onAddItem: (ItemRoute) -> Unit, viewModel: Sc
             if (unavailable) {
                 Message(stringResource(R.string.scan_no_camera))
             } else {
-                CameraView(viewModel::onBarcode, { unavailable = true }, Modifier.fillMaxSize())
+                CameraView(
+                    onBarcode = viewModel::onBarcode,
+                    onSighting = viewModel::onSighting,
+                    onUnavailable = { unavailable = true },
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }
@@ -79,10 +92,12 @@ fun ScanScreen(onBack: () -> Unit, onAddItem: (ItemRoute) -> Unit, viewModel: Sc
 @Composable
 fun ScanContent(
     state: ScanState,
+    suggestions: List<String>,
+    onPickSuggestion: (String) -> Unit,
     onBack: () -> Unit,
     onTypeInstead: () -> Unit,
     onAddOne: (ItemWithLocation) -> Unit,
-    onAddAsNew: (barcode: String) -> Unit,
+    onAddAsNew: (Scanned) -> Unit,
     onDismiss: () -> Unit,
     camera: @Composable () -> Unit,
 ) {
@@ -108,7 +123,20 @@ fun ScanContent(
                     else -> Text(
                         stringResource(R.string.scan_hint),
                         style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
                     )
+                }
+                // Always takes up a row, so the camera picture doesn't jump as names come and go.
+                Row(
+                    Modifier.heightIn(min = 48.dp).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (state is ScanState.Scanning) {
+                        suggestions.forEach { name ->
+                            SuggestionChip(onClick = { onPickSuggestion(name) }, label = { Text(name) })
+                        }
+                    }
                 }
                 TextButton(onClick = onTypeInstead) { Text(stringResource(R.string.scan_type_instead)) }
                 Text(
@@ -138,7 +166,7 @@ fun ScanContent(
                 ) { Text(row.item.name) }
             }
             TextButton(
-                onClick = { onAddAsNew(state.barcode) },
+                onClick = { onAddAsNew(state.scanned) },
                 Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp),
             ) { Text(stringResource(R.string.scan_add_new)) }
         }

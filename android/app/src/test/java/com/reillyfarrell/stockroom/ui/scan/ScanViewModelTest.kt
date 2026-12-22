@@ -8,6 +8,10 @@ import com.reillyfarrell.stockroom.data.ProductLookup
 import com.reillyfarrell.stockroom.data.StockroomDatabase
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.ui.ItemRoute
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -24,10 +28,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
 
 private const val NUTELLA = "3017620422003"
 
@@ -89,6 +89,25 @@ class ScanViewModelTest {
         assertEquals(ScanState.Scanning(Added("Nutella", 3)), await<ScanState.Scanning>())
         assertEquals(3, repository.item(id)?.quantity)
         assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `tapping a suggestion opens the form, or offers to add one`() = runBlocking {
+        viewModel.pickSuggestion("Bananas")
+        assertEquals(ItemRoute(name = "Bananas"), await<ScanState.AddItem>().route)
+
+        repository.addItem(ItemDetails(repository.addLocation("Kitchen"), "bananas"))
+        viewModel.resume()
+        viewModel.pickSuggestion("Bananas")
+        assertEquals("Kitchen", await<ScanState.AlreadyHave>().items.single().locationName)
+    }
+
+    @Test
+    fun `suggestions are cleared once something is handled`() = runBlocking {
+        repeat(3) { viewModel.onSighting(Sighting(objects = listOf("banana"))) }
+        assertEquals(listOf("Bananas"), viewModel.suggestions.value)
+        viewModel.resume()
+        assertEquals(emptyList<String>(), viewModel.suggestions.value)
     }
 
     @Test

@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class LocationsViewModel @Inject constructor(private val repository: StockroomRepository) : ViewModel() {

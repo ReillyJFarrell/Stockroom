@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.reillyfarrell.stockroom.data.ItemWithLocation
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +15,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import java.time.Clock
-import java.time.LocalDate
-import javax.inject.Inject
 
 const val EXPIRING_SOON_DAYS = 7L
 

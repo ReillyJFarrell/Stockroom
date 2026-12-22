@@ -11,14 +11,14 @@ import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.ui.ItemRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
 
 /** The API's limits, so an item made offline is never refused later. */
 private const val MAX_NAME_LENGTH = 200

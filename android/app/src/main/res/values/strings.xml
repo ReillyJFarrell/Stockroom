@@ -56,7 +56,7 @@
     <string name="item_barcode">Barcode</string>
 
     <string name="scan">Scan</string>
-    <string name="scan_hint">Point the camera at a barcode</string>
+    <string name="scan_hint">Point at a barcode, or tap a name when one appears</string>
     <string name="scan_source">Product names come from Open Food Facts</string>
     <string name="scan_type_instead">Type it instead</string>
     <string name="scan_looking_up">Looking up this product…</string>

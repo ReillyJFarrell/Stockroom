@@ -1,6 +1,8 @@
 package com.reillyfarrell.stockroom.data
 
 import com.reillyfarrell.stockroom.BuildConfig
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -12,8 +14,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.coroutines.executeAsync
-import java.io.IOException
-import javax.inject.Inject
 
 sealed interface LookupResult {
     data class Found(val name: String) : LookupResult

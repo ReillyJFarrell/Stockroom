@@ -1,10 +1,10 @@
 package com.reillyfarrell.stockroom.data
 
-import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 
 /** The parts of an item that a person fills in. */
 data class ItemDetails(
@@ -41,6 +41,8 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     suspend fun deleteLocation(id: String): Boolean = dao.deleteLocationIfEmpty(id)
 
     suspend fun itemsWithBarcode(barcode: String): List<ItemWithLocation> = dao.findByBarcode(barcode)
+
+    suspend fun itemsNamed(name: String): List<ItemWithLocation> = dao.findByName(name)
 
     suspend fun item(id: String): ItemEntity? = dao.getItem(id)
 

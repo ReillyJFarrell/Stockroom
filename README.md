@@ -4,7 +4,7 @@ A home inventory app. Scan the barcode on anything you own, and Stockroom
 keeps track of what you have, where it is, and when it expires or runs low.
 
 **Status:** in progress. The API is written, and the Android app stores
-everything on the phone. Next are barcode scanning, sign-in and sync.
+everything on the phone and scans barcodes. Next are sign-in and sync.
 
 ## Layout
 
@@ -25,6 +25,10 @@ everything on the phone. Next are barcode scanning, sign-in and sync.
 - **Sync conflicts.** Every write gives the changed rows a new version number. A
   device says which version it edited, and if the row has changed since, the
   server's copy wins and the device is told.
+- **Scanning.** The camera reads barcodes and looks up their names in
+  [Open Food Facts](https://world.openfoodfacts.org). For things without a
+  barcode, it suggests names from what it recognizes and from the print on the
+  package. Pictures never leave the phone.
 
 The full API is described in [`api/openapi.json`](api/openapi.json), which is
 generated from the same schemas that validate requests.
@@ -84,3 +88,12 @@ Until then, the deploy job is skipped.
 3. In the GitHub repository's Actions variables, set `AWS_DEPLOY_ROLE_ARN` (printed
    by the last command), `AWS_REGION`, `AUTH_ISSUER` and `AUTH_AUDIENCE`. To get
    alarm emails, also add an `ALARM_EMAIL` secret.
+
+## Credits
+
+- Product data from [Open Food Facts](https://world.openfoodfacts.org), under the
+  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+- Object recognition uses Google's EfficientNet-Lite0 model, trained on ImageNet
+  and published for
+  [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/image_classifier)
+  under the Apache License 2.0.
