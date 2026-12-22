@@ -28,6 +28,7 @@ import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.recipes.HighlightScreen
 import com.reillyfarrell.stockroom.ui.recipes.RecipeScreen
 import com.reillyfarrell.stockroom.ui.recipes.RecipesScreen
 import com.reillyfarrell.stockroom.ui.scan.ScanScreen
@@ -50,6 +51,10 @@ data object RecipesRoute
 
 @Serializable
 data class RecipeRoute(val id: String)
+
+/** For adding recipes from the PDF at this address. */
+@Serializable
+data class HighlightRoute(val file: String)
 
 /** Without an id, the screen adds a new item. */
 @Serializable
@@ -101,7 +106,13 @@ fun StockroomNavigation() {
                     startAdding = entry.toRoute<LocationsRoute>().adding,
                 )
             }
-            composable<RecipesRoute> { RecipesScreen(onOpenRecipe = { navController.navigate(RecipeRoute(it)) }) }
+            composable<RecipesRoute> {
+                RecipesScreen(
+                    onOpenRecipe = { navController.navigate(RecipeRoute(it)) },
+                    onOpenPdf = { navController.navigate(HighlightRoute(it.toString())) },
+                )
+            }
+            composable<HighlightRoute> { HighlightScreen(onBack = { navController.popBackStack() }) }
             composable<RecipeRoute> { RecipeScreen(onBack = { navController.popBackStack() }) }
             composable<LocationRoute> {
                 LocationScreen(

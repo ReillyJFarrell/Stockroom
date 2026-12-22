@@ -14,9 +14,6 @@ interface RecipeModule {
     fun repository(repository: RoomRecipeRepository): RecipeRepository
 
     @Binds
-    fun importer(importer: DocumentRecipeImporter): RecipeImporter
-
-    @Binds
     fun parser(parser: PrintedRecipeParser): RecipeParser
 
     @Binds

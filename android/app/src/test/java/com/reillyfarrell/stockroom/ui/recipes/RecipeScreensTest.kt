@@ -1,8 +1,5 @@
 package com.reillyfarrell.stockroom.ui.recipes
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,9 +37,8 @@ class RecipeScreensTest {
         compose.setContent {
             RecipesContent(
                 listOf(recipe("Eggs", "eggs"), recipe("Curd", "lemon"), recipe("Soup", "1 leek", "cream"), recipe("Blank")),
-                ImportState.Idle,
                 onOpenRecipe = { opened = it },
-                onImport = {},
+                onAddPdf = {},
             )
         }
         see("You can cook this")
@@ -54,23 +50,12 @@ class RecipeScreensTest {
     }
 
     @Test
-    fun `the list reports how an import went`() {
-        var importing by mutableStateOf<ImportState>(ImportState.Idle)
-        var imports = 0
-        compose.setContent { RecipesContent(emptyList(), importing, {}, { imports++ }) }
+    fun `an empty list says how to start`() {
+        var adding = 0
+        compose.setContent { RecipesContent(emptyList(), {}, { adding++ }) }
         see("Add a PDF of a recipe, and Stockroom checks which ingredients you have.")
         compose.onNodeWithText("Add PDF").performClick()
-        assertEquals(1, imports)
-
-        importing = ImportState.Reading
-        see("Reading the PDF…")
-        compose.onNodeWithText("Add PDF").assertDoesNotExist()
-        importing = ImportState.Added(2)
-        see("Added 2 recipes. Check the amounts against the PDF, because fractions can be misread.")
-        importing = ImportState.NothingFound
-        see("No list of ingredients was found in that PDF.")
-        importing = ImportState.CantOpen
-        see("That PDF couldn't be opened. It may be damaged or have a password.")
+        assertEquals(1, adding)
     }
 
     @Test
