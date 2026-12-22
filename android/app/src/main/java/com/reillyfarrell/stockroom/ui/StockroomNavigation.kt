@@ -24,6 +24,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.ui.account.AccountScreen
+import com.reillyfarrell.stockroom.ui.cook.CookListScreen
+import com.reillyfarrell.stockroom.ui.cook.CookScreen
 import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
@@ -52,6 +54,14 @@ data object RecipesRoute
 
 @Serializable
 data class RecipeRoute(val id: String)
+
+/** What can be cooked with what's at home. */
+@Serializable
+data object CookListRoute
+
+/** Cooks the recipe with this id. */
+@Serializable
+data class CookRoute(val id: String)
 
 /** For adding recipes from the PDF at this address. */
 @Serializable
@@ -116,10 +126,23 @@ fun StockroomNavigation() {
                 RecipesScreen(
                     onOpenRecipe = { navController.navigate(RecipeRoute(it)) },
                     onOpenPdf = { navController.navigate(HighlightRoute(it.toString())) },
+                    onCook = { navController.navigate(CookListRoute) },
                 )
             }
             composable<HighlightRoute> { HighlightScreen(onBack = { navController.popBackStack() }) }
-            composable<RecipeRoute> { RecipeScreen(onBack = { navController.popBackStack() }) }
+            composable<RecipeRoute> { entry ->
+                RecipeScreen(
+                    onBack = { navController.popBackStack() },
+                    onCook = { navController.navigate(CookRoute(entry.toRoute<RecipeRoute>().id)) },
+                )
+            }
+            composable<CookListRoute> {
+                CookListScreen(
+                    onBack = { navController.popBackStack() },
+                    onCook = { navController.navigate(CookRoute(it)) },
+                )
+            }
+            composable<CookRoute> { CookScreen(onDone = { navController.popBackStack() }) }
             composable<LocationRoute> {
                 LocationScreen(
                     onBack = { navController.popBackStack() },

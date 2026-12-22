@@ -30,6 +30,11 @@ barcodes and receipts, works offline, and can sign in and sync. Next is putting 
   [Open Food Facts](https://world.openfoodfacts.org). For things without a
   barcode, it suggests names from what it recognizes and from the print on the
   package. Pictures never leave the phone.
+- **Cook mode.** Shows the recipes you can make with what you have. Measured ingredients such as
+  milk, oil and spices can be subtracted with one tap as you cook, and undone. When you're done,
+  you check what else to subtract. For this, the app asks once how much a full container
+  holds and how full it is. Going between cups and ounces is approximate. How full things are
+  stays on the phone, but quantities still sync.
 - **Receipts.** Take a photo of a receipt, or upload a picture or PDF, to add everything on it
   at once. You check the names, amounts and places before anything is saved. Receipts are
   read on the phone, and the photo is deleted afterwards.

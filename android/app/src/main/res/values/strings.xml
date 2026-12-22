@@ -185,6 +185,99 @@
     <string name="recipe_assumed">Most kitchens have this</string>
     <string name="recipe_not_in_stock">Not in stock</string>
 
+    <string name="cook_title">What can I cook?</string>
+    <string name="cook_ready">You can make these now</string>
+    <string name="cook_almost">Almost there</string>
+    <string name="cook_none_ready">Nothing yet with what you have.</string>
+    <string name="cook_start">Cook this</string>
+    <string name="cook_use">Use %s</string>
+    <string name="cook_use_some">Use some</string>
+    <string name="cook_change">Change</string>
+    <string name="cook_used">Used %s</string>
+    <string name="cook_undo">Undo</string>
+    <string name="cook_finish">Done cooking</string>
+    <string name="cook_finish_title">What did you use?</string>
+    <string name="cook_finish_hint">Check what to subtract from what you have. The number is how many whole ones you used up.</string>
+    <string name="cook_nothing_to_update">None of these ingredients are in your stock, so there\'s nothing to update.</string>
+    <string name="cook_measure">Track how much is left</string>
+    <string name="cook_subtract">Subtract %s</string>
+    <string name="cook_used_less">Used one less %s</string>
+    <string name="cook_used_more">Used one more %s</string>
+    <string name="cook_save">Update what I have</string>
+    <string name="cook_done_title">Enjoy your meal!</string>
+    <string name="cook_what_is_left">What you have left</string>
+    <string name="cook_close">Close</string>
+    <string name="cook_stop_title">Stop cooking?</string>
+    <string name="cook_stop_body">What you\'ve already used stays subtracted. The rest won\'t be.</string>
+    <string name="cook_stop">Stop</string>
+    <string name="cook_keep_going">Keep cooking</string>
+
+    <string name="measure_title">Measure %s</string>
+    <string name="measure_hint">Enter what a full one holds, as it says on the package. Then set how full it is now.</string>
+    <string name="measure_percent">The open one is about %d%% full</string>
+    <string name="measure_how_much">How much %s?</string>
+    <string name="measure_amount">Amount</string>
+    <string name="measure_unit">Unit</string>
+    <string name="measure_left">About %s left</string>
+    <string name="measure_count_left">%s left</string>
+    <string name="measure_label">Left in the open one</string>
+    <string name="measure_left_of">About %1$s of %2$s</string>
+    <string name="measure_off">Not measured</string>
+    <string name="measure_set">Measure</string>
+    <string name="measure_stop">Stop</string>
+    <string name="unit_each">pieces</string>
+    <plurals name="unit_teaspoons">
+        <item quantity="one">%s tsp</item>
+        <item quantity="other">%s tsp</item>
+    </plurals>
+    <plurals name="unit_tablespoons">
+        <item quantity="one">%s tbsp</item>
+        <item quantity="other">%s tbsp</item>
+    </plurals>
+    <plurals name="unit_fluid_ounces">
+        <item quantity="one">%s fl oz</item>
+        <item quantity="other">%s fl oz</item>
+    </plurals>
+    <plurals name="unit_cups">
+        <item quantity="one">%s cup</item>
+        <item quantity="other">%s cups</item>
+    </plurals>
+    <plurals name="unit_pints">
+        <item quantity="one">%s pint</item>
+        <item quantity="other">%s pints</item>
+    </plurals>
+    <plurals name="unit_quarts">
+        <item quantity="one">%s quart</item>
+        <item quantity="other">%s quarts</item>
+    </plurals>
+    <plurals name="unit_gallons">
+        <item quantity="one">%s gallon</item>
+        <item quantity="other">%s gallons</item>
+    </plurals>
+    <plurals name="unit_milliliters">
+        <item quantity="one">%s ml</item>
+        <item quantity="other">%s ml</item>
+    </plurals>
+    <plurals name="unit_liters">
+        <item quantity="one">%s liter</item>
+        <item quantity="other">%s liters</item>
+    </plurals>
+    <plurals name="unit_ounces">
+        <item quantity="one">%s oz</item>
+        <item quantity="other">%s oz</item>
+    </plurals>
+    <plurals name="unit_pounds">
+        <item quantity="one">%s lb</item>
+        <item quantity="other">%s lb</item>
+    </plurals>
+    <plurals name="unit_grams">
+        <item quantity="one">%s g</item>
+        <item quantity="other">%s g</item>
+    </plurals>
+    <plurals name="unit_kilograms">
+        <item quantity="one">%s kg</item>
+        <item quantity="other">%s kg</item>
+    </plurals>
     <string name="account">Account</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_title">Back up and sync</string>
@@ -203,7 +296,7 @@
     <string name="last_synced">Last synced %s</string>
     <string name="sync_now">Sync now</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes and foods you added are deleted.</string>
+    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes, foods you added and how full things are will be deleted.</string>
     <string name="sign_out_lose_title">Some changes aren\'t backed up</string>
     <plurals name="sign_out_lose_body">
         <item quantity="one">%d change couldn\'t be sent. Signing out now deletes it for good.</item>

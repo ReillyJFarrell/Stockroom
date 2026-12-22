@@ -55,6 +55,13 @@ class PantryTest {
     }
 
     @Test
+    fun `uses the salt and pepper that are in stock`() {
+        assertEquals("=Sea salt", check("1 tsp salt", "Garlic salt", "Sea salt"))
+        assertEquals("=Black pepper", check("1/2 tsp pepper", "Peppers", "Black pepper"))
+        assertEquals("assumed", check("2 cups water", "Coconut water", "Sparkling water"))
+    }
+
+    @Test
     fun `uses up what expires first`() {
         val soon = item("Whole milk", LocalDate.of(2027, 1, 1))
         val pantry = Pantry(listOf(item("Milk"), item("Skim milk", LocalDate.of(2027, 2, 1)), soon))

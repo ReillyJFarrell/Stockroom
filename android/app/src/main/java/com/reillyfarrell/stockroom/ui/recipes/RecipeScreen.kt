@@ -40,9 +40,9 @@ import java.time.LocalDate
 private const val SOON_DAYS = 7L
 
 @Composable
-fun RecipeScreen(onBack: () -> Unit, viewModel: RecipeViewModel = hiltViewModel()) {
+fun RecipeScreen(onBack: () -> Unit, onCook: () -> Unit, viewModel: RecipeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RecipeContent(state, onBack, viewModel::save, onDelete = { viewModel.delete(onBack) })
+    RecipeContent(state, onBack, viewModel::save, onDelete = { viewModel.delete(onBack) }, onCook)
 }
 
 @Composable
@@ -51,6 +51,7 @@ fun RecipeContent(
     onBack: () -> Unit,
     onSave: (name: String, ingredients: String, directions: String) -> Unit,
     onDelete: () -> Unit,
+    onCook: () -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -76,6 +77,9 @@ fun RecipeContent(
                     }
                 }
             } else {
+                Button(onClick = onCook, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(stringResource(R.string.cook_start))
+                }
                 Heading(stringResource(R.string.recipe_ingredients))
                 state.checked.ingredients.forEach { IngredientRow(it, state.today) }
                 Text(
@@ -94,7 +98,7 @@ fun RecipeContent(
 }
 
 @Composable
-private fun Heading(text: String) = Text(
+internal fun Heading(text: String) = Text(
     text,
     Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     style = MaterialTheme.typography.titleMedium,
@@ -121,7 +125,7 @@ private fun IngredientRow(ingredient: CheckedIngredient, today: LocalDate) {
 
 /** Such as "Milk, Fridge, expires tomorrow". */
 @Composable
-private fun whichItem(row: ItemWithLocation, today: LocalDate): String {
+internal fun whichItem(row: ItemWithLocation, today: LocalDate): String {
     val expiry = row.item.expiresOn?.takeIf { it <= today.plusDays(SOON_DAYS) }?.let { expiryText(it, today) }
     return listOfNotNull(row.item.name, row.locationName, expiry).joinToString(" · ")
 }

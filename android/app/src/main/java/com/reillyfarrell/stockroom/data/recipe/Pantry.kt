@@ -39,7 +39,7 @@ class Pantry(rows: List<ItemWithLocation>) {
         val name = options.firstOrNull()?.label ?: line
         val match = when {
             options.isEmpty() -> Match.Missing
-            isAssumed(line, options.first()) -> Match.Assumed
+            isAssumed(line, options.first()) -> findSeasoning(options.first())?.let(Match::Have) ?: Match.Assumed
             else -> options.firstNotNullOfOrNull(::find)?.let(Match::Have)
                 ?: options.firstNotNullOfOrNull(::findSimilar)?.let(Match::Similar)
                 ?: Match.Missing
@@ -60,6 +60,12 @@ class Pantry(rows: List<ItemWithLocation>) {
     private fun findSimilar(wanted: Product) = wanted.food
         ?.takeIf { it.name !in tooVaried }
         ?.let { food -> stock.firstOrNull { (_, have) -> have.food === food }?.first }
+
+    /** Salt or pepper, for the people who do keep track of it. */
+    private fun findSeasoning(wanted: Product) = stock.firstOrNull { (_, have) ->
+        have.food?.name != "peppers" && seasoningWords.containsAll(have.words) &&
+            have.words.any { it in tracked && it in wanted.words }
+    }?.first
 
     private fun isAssumed(line: String, product: Product): Boolean {
         val words = product.words
@@ -102,6 +108,7 @@ class Pantry(rows: List<ItemWithLocation>) {
                 "all purpose low reduced sodium fat heaping level scant",
         )
         val alwaysAround = normalized("salt water ice")
+        val tracked = normalized("salt pepper")
         val seasoningWords = alwaysAround + normalized("pepper black white sea ground table cracked and cube boiling cold hot")
 
         /** Rows of the food table whose foods can't stand in for each other. */

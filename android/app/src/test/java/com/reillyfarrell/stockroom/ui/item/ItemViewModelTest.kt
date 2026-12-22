@@ -8,6 +8,8 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomDatabase
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.measure.Measure
+import com.reillyfarrell.stockroom.data.measure.MeasureUnit
 import com.reillyfarrell.stockroom.data.food.Ingredient
 import com.reillyfarrell.stockroom.data.food.Makeup
 import java.time.Clock
@@ -192,5 +194,23 @@ class ItemViewModelTest {
         assertNull(open("barcode" to "1", "name" to "Rice").state.value.nameHint)
         assertEquals(R.string.item_name_not_found, open("barcode" to "1").state.value.nameHint)
         assertEquals(R.string.item_name_offline, open("barcode" to "1", "lookupFailed" to true).state.value.nameHint)
+    }
+
+    @Test
+    fun `how full something is can be set, corrected and turned off`() = runBlocking {
+        val pantry = repository.addLocation("Pantry")
+        val added = open("name" to "Olive oil", "locationId" to pantry)
+        added.setMeasure(Measure("", 16.0, MeasureUnit.FLUID_OUNCE, 8.0))
+        added.save()
+        withTimeout(5_000) { added.state.first { it.done } }
+        val id = repository.itemsNamed("Olive oil").single().item.id
+        assertEquals(8.0, repository.measure(id)?.left)
+
+        val edited = open("id" to id)
+        assertEquals(16.0, edited.form.measure?.size)
+        edited.setMeasure(null)
+        edited.save()
+        withTimeout(5_000) { edited.state.first { it.done } }
+        assertEquals(null, repository.measure(id))
     }
 }

@@ -39,6 +39,7 @@ class RecipeScreensTest {
                 listOf(recipe("Eggs", "eggs"), recipe("Curd", "lemon"), recipe("Soup", "1 leek", "cream"), recipe("Blank")),
                 onOpenRecipe = { opened = it },
                 onAddPdf = {},
+                onCook = {},
             )
         }
         see("You can cook this")
@@ -52,7 +53,7 @@ class RecipeScreensTest {
     @Test
     fun `an empty list says how to start`() {
         var adding = 0
-        compose.setContent { RecipesContent(emptyList(), {}, { adding++ }) }
+        compose.setContent { RecipesContent(emptyList(), {}, { adding++ }, {}) }
         see("Add a PDF of a recipe, and Stockroom checks which ingredients you have.")
         compose.onNodeWithText("Add PDF").performClick()
         assertEquals(1, adding)
@@ -62,7 +63,7 @@ class RecipeScreensTest {
     fun `a recipe shows where each ingredient is`() {
         val state = RecipeState(recipe("Curd", "3 eggs", "1 lemon", "salt", "1 cup cream", directions = "Stir."), TODAY)
         var deleted = false
-        compose.setContent { RecipeContent(state, {}, { _, _, _ -> }, { deleted = true }) }
+        compose.setContent { RecipeContent(state, {}, { _, _, _ -> }, { deleted = true }, {}) }
         see("You have: Eggs · Pantry · Expires tomorrow")
         see("Possible swap: Limes · Pantry")
         see("Most kitchens have this")
@@ -77,7 +78,7 @@ class RecipeScreensTest {
         val saved = mutableListOf<List<String>>()
         val state = RecipeState(recipe("Curd", "3 eg9s"), TODAY)
         compose.setContent {
-            RecipeContent(state, {}, { name, lines, steps -> saved.add(listOf(name, lines, steps)) }, {})
+            RecipeContent(state, {}, { name, lines, steps -> saved.add(listOf(name, lines, steps)) }, {}, {})
         }
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("3 eg9s").performTextReplacement("")
@@ -93,7 +94,7 @@ class RecipeScreensTest {
     fun `back leaves editing before it leaves the recipe`() {
         var left = false
         val state = RecipeState(recipe("Curd", "eggs"), TODAY)
-        compose.setContent { RecipeContent(state, { left = true }, { _, _, _ -> }, {}) }
+        compose.setContent { RecipeContent(state, { left = true }, { _, _, _ -> }, {}, {}) }
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(false, left)
