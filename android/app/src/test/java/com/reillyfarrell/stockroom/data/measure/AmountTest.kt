@@ -54,6 +54,16 @@ class AmountTest {
     }
 
     @Test
+    fun `goes between metric and US units`() {
+        assertEquals(236.6, Amount(1.0, CUP).convertTo(MILLILITER, 1.0)!!.value, 0.1)
+        assertEquals(3.785, Amount(1.0, GALLON).convertTo(MeasureUnit.LITER, 1.0)!!.value, 0.001)
+        assertEquals(453.6, Amount(1.0, POUND).convertTo(GRAM, 1.0)!!.value, 0.1)
+        assertEquals(2.205, Amount(1.0, MeasureUnit.KILOGRAM).convertTo(POUND, 1.0)!!.value, 0.001)
+        // A cup of flour is about 125 grams.
+        assertEquals(125.0, Amount(1.0, CUP).convertTo(GRAM, densityOf("Flour"))!!.value, 1.0)
+    }
+
+    @Test
     fun `picks a unit people would use`() {
         fun show(value: Double, unit: MeasureUnit) = Amount(value, unit).friendly().let { it.number() to it.unit }
         assertEquals("14½" to CUP, show(14.5 / 16, GALLON))

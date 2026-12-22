@@ -11,6 +11,9 @@ import com.reillyfarrell.stockroom.data.measure.Amount
 import com.reillyfarrell.stockroom.data.measure.Measure
 import com.reillyfarrell.stockroom.data.measure.MeasureUnit.CUP
 import com.reillyfarrell.stockroom.data.measure.MeasureUnit.EACH
+import com.reillyfarrell.stockroom.data.measure.MeasureUnit.GALLON
+import com.reillyfarrell.stockroom.data.measure.MeasureUnit.LITER
+import com.reillyfarrell.stockroom.data.measure.MeasureUnit.MILLILITER
 import com.reillyfarrell.stockroom.data.measure.MeasureUnit.OUNCE
 import com.reillyfarrell.stockroom.data.measure.MeasureUnit.TEASPOON
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
@@ -74,6 +77,19 @@ class CookViewModelTest {
         viewModel.undo(0)
         viewModel.state.await { !it.startedUsing && it.ingredients[0].row?.item?.quantity == 2 }
         assertEquals(0.5, stockroom.measure(milk)!!.left, 0.001)
+    }
+
+    @Test
+    fun `a metric recipe can use a US container, and the other way around`() = runBlocking {
+        val milk = stock("Milk", 1, Measure("", 1.0, GALLON))
+        val juice = stock("Orange juice", 1, Measure("", 1.0, LITER))
+        val viewModel = cook("200 ml milk", "1 cup orange juice")
+        viewModel.use(0, Amount(200.0, MILLILITER))
+        viewModel.state.await { it.ingredients[0].line.taken != null }
+        viewModel.use(1, Amount(1.0, CUP))
+        viewModel.state.await { it.ingredients[1].line.taken != null }
+        assertEquals(3785.4 - 200, stockroom.measure(milk)!!.left * 3785.4, 0.5)
+        assertEquals(1000 - 236.6, stockroom.measure(juice)!!.left * 1000, 0.5)
     }
 
     @Test
