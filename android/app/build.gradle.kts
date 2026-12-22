@@ -46,7 +46,13 @@ android {
         buildConfig = true
     }
 
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // The sync tests only run when this is set, so changing it must run them again.
+        unitTests.all {
+            it.inputs.property("testApi", providers.environmentVariable("STOCKROOM_TEST_API").orElse(""))
+        }
+    }
 }
 
 // Saved so that upgrades from older versions of the database can be tested.

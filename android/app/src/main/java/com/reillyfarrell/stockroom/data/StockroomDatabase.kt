@@ -1,15 +1,24 @@
 package com.reillyfarrell.stockroom.data
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import com.reillyfarrell.stockroom.data.sync.SyncDao
+import com.reillyfarrell.stockroom.data.sync.SyncProgress
 import java.time.LocalDate
 
-@Database(entities = [LocationEntity::class, ItemEntity::class], version = 1)
+@Database(
+    entities = [LocationEntity::class, ItemEntity::class, SyncProgress::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(DateConverters::class)
 abstract class StockroomDatabase : RoomDatabase() {
     abstract fun dao(): StockroomDao
+
+    abstract fun syncDao(): SyncDao
 }
 
 /** Stored as YYYY-MM-DD, which also sorts and compares correctly as text. */
