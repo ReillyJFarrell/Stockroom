@@ -69,6 +69,7 @@ class SyncEngine(
         dao.clearItems()
         dao.clearLocations()
         dao.clearMyFoods()
+        dao.clearRecipes()
         dao.clearProgress()
     }
 

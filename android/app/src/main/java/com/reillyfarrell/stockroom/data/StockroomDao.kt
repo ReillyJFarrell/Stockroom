@@ -117,4 +117,14 @@ interface StockroomDao {
 
     @Upsert
     suspend fun saveMyFood(food: MyFood)
+
+    @Query(
+        """
+        SELECT i.*, l.name AS location_name
+        FROM items i JOIN locations l ON l.id = i.location_id
+        WHERE i.deleted = 0 AND i.quantity > 0
+        ORDER BY i.name COLLATE NOCASE, i.id
+        """,
+    )
+    fun observeInStock(): Flow<List<ItemWithLocation>>
 }

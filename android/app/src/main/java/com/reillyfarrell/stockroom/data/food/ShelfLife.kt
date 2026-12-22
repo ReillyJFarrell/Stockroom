@@ -129,7 +129,7 @@ private val accents = Regex("""\p{M}+""")
 private val notLetters = Regex("[^a-z]+")
 
 /** Lowercase words without accents or plurals, so "Jalapeños" and "jalapeno" are the same. */
-private fun wordsIn(text: String): List<String> =
+internal fun wordsIn(text: String): List<String> =
     Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(accents, "")
         .lowercase()
@@ -147,4 +147,4 @@ private fun singular(word: String): String = when {
     else -> word
 }
 
-private fun normalized(words: String): Set<String> = wordsIn(words).toSet()
+internal fun normalized(words: String): Set<String> = wordsIn(words).toSet()

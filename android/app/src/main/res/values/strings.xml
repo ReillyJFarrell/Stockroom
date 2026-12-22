@@ -109,6 +109,36 @@
     <string name="item_name_not_found">No name found for this barcode. Type one and it will be saved.</string>
     <string name="item_name_offline">Couldn\'t look up this barcode. Type a name for now.</string>
 
+    <string name="recipes">Recipes</string>
+    <string name="recipe_import">Add PDF</string>
+    <string name="recipes_empty">Add a PDF of a recipe, and Stockroom checks which ingredients you have.</string>
+    <string name="recipe_reading">Reading the PDF…</string>
+    <string name="recipe_nothing_found">No list of ingredients was found in that PDF.</string>
+    <string name="recipe_cant_open">That PDF couldn\'t be opened. It may be damaged or have a password.</string>
+    <plurals name="recipes_added">
+        <item quantity="one">Added %d recipe. Check the amounts against the PDF, because fractions can be misread.</item>
+        <item quantity="other">Added %d recipes. Check the amounts against the PDF, because fractions can be misread.</item>
+    </plurals>
+    <string name="recipe_ready">You can cook this</string>
+    <plurals name="recipe_ready_with_swaps">
+        <item quantity="one">You can cook this with %d swap</item>
+        <item quantity="other">You can cook this with %d swaps</item>
+    </plurals>
+    <plurals name="recipe_missing">
+        <item quantity="one">Missing %1$d: %2$s</item>
+        <item quantity="other">Missing %1$d: %2$s</item>
+    </plurals>
+    <string name="recipe_no_ingredients">No ingredients listed</string>
+    <string name="recipe_edit">Edit</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_directions">Directions</string>
+    <string name="recipe_one_per_line">One per line</string>
+    <string name="recipe_amounts_hint">Check that you have enough, because Stockroom doesn\'t compare amounts. If one looks wrong, tap Edit to correct it.</string>
+    <string name="recipe_have">You have: %s</string>
+    <string name="recipe_similar">Possible swap: %s</string>
+    <string name="recipe_assumed">Most kitchens have this</string>
+    <string name="recipe_not_in_stock">Not in stock</string>
+
     <string name="account">Account</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_title">Back up and sync</string>
@@ -127,7 +157,7 @@
     <string name="last_synced">Last synced %s</string>
     <string name="sync_now">Sync now</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_hint">Signing out removes your things from this phone. They stay in your account.</string>
+    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes and foods you added are deleted.</string>
     <string name="sign_out_lose_title">Some changes aren\'t backed up</string>
     <plurals name="sign_out_lose_body">
         <item quantity="one">%d change couldn\'t be sent. Signing out now deletes it for good.</item>

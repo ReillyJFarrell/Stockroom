@@ -25,6 +25,7 @@ data class ItemDetails(
 class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     val locations: Flow<List<LocationWithCount>> = dao.observeLocations()
     val runningLow: Flow<List<ItemWithLocation>> = dao.observeRunningLow()
+    val inStock: Flow<List<ItemWithLocation>> = dao.observeInStock()
 
     fun location(id: String): Flow<LocationEntity?> = dao.observeLocation(id)
 

@@ -79,6 +79,9 @@ interface SyncDao {
     @Query("DELETE FROM my_foods")
     suspend fun clearMyFoods()
 
+    @Query("DELETE FROM recipes")
+    suspend fun clearRecipes()
+
     @Query("DELETE FROM sync_progress")
     suspend fun clearProgress()
 }

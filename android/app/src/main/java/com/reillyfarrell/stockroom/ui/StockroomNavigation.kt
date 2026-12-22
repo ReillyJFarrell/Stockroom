@@ -28,6 +28,8 @@ import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.recipes.RecipeScreen
+import com.reillyfarrell.stockroom.ui.recipes.RecipesScreen
 import com.reillyfarrell.stockroom.ui.scan.ScanScreen
 import kotlinx.serialization.Serializable
 
@@ -42,6 +44,12 @@ data class LocationRoute(val id: String)
 
 @Serializable
 data object AccountRoute
+
+@Serializable
+data object RecipesRoute
+
+@Serializable
+data class RecipeRoute(val id: String)
 
 /** Without an id, the screen adds a new item. */
 @Serializable
@@ -66,7 +74,8 @@ fun StockroomNavigation() {
     val destination = navController.currentBackStackEntryAsState().value?.destination
     val onHome = destination?.hasRoute<HomeRoute>() == true
     val onLocations = destination?.hasRoute<LocationsRoute>() == true
-    val showTabs = onHome || onLocations
+    val onRecipes = destination?.hasRoute<RecipesRoute>() == true
+    val showTabs = onHome || onLocations || onRecipes
 
     Column(Modifier.fillMaxSize()) {
         NavHost(
@@ -92,6 +101,8 @@ fun StockroomNavigation() {
                     startAdding = entry.toRoute<LocationsRoute>().adding,
                 )
             }
+            composable<RecipesRoute> { RecipesScreen(onOpenRecipe = { navController.navigate(RecipeRoute(it)) }) }
+            composable<RecipeRoute> { RecipeScreen(onBack = { navController.popBackStack() }) }
             composable<LocationRoute> {
                 LocationScreen(
                     onBack = { navController.popBackStack() },
@@ -123,6 +134,12 @@ fun StockroomNavigation() {
                     onClick = { navController.openTab(LocationsRoute()) },
                     icon = { Icon(painterResource(R.drawable.ic_shelves), contentDescription = null) },
                     label = { Text(stringResource(R.string.locations)) },
+                )
+                NavigationBarItem(
+                    selected = onRecipes,
+                    onClick = { navController.openTab(RecipesRoute) },
+                    icon = { Icon(painterResource(R.drawable.ic_recipes), contentDescription = null) },
+                    label = { Text(stringResource(R.string.recipes)) },
                 )
             }
         }
