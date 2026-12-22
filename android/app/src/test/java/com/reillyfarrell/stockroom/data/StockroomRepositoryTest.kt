@@ -3,6 +3,10 @@ package com.reillyfarrell.stockroom.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.reillyfarrell.stockroom.data.food.Ingredient
+import com.reillyfarrell.stockroom.data.food.Makeup
+import com.reillyfarrell.stockroom.data.food.MyFood
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -12,7 +16,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class StockroomRepositoryTest {
@@ -88,5 +91,42 @@ class StockroomRepositoryTest {
         repository.updateItem(id, ItemDetails(pantry, "Brown rice"))
 
         assertEquals(SyncState(baseVersion = 7, dirty = true), repository.item(id)?.sync)
+    }
+
+    @Test
+    fun `finds items by barcode or by name in any capitals`() = runTest {
+        val pantry = repository.addLocation("Pantry")
+        val rice = repository.addItem(ItemDetails(pantry, "Rice", barcode = "123"))
+        repository.addItem(ItemDetails(pantry, "Brown rice"))
+
+        assertEquals(listOf(rice), repository.itemsWithBarcode("123").map { it.item.id })
+        assertEquals(listOf(rice), repository.itemsNamed("RICE").map { it.item.id })
+
+        repository.deleteItem(rice)
+        assertEquals(emptyList<ItemWithLocation>(), repository.itemsWithBarcode("123") + repository.itemsNamed("Rice"))
+    }
+
+    @Test
+    fun `in stock leaves out what is used up or deleted`() = runTest {
+        val pantry = repository.addLocation("Pantry")
+        repository.addItem(ItemDetails(pantry, "Tea"))
+        repository.addItem(ItemDetails(pantry, "beans"))
+        repository.addItem(ItemDetails(pantry, "Used up", quantity = 0))
+        repository.deleteItem(repository.addItem(ItemDetails(pantry, "Deleted")))
+
+        assertEquals(listOf("beans", "Tea"), repository.inStock.first().map { it.item.name })
+    }
+
+    @Test
+    fun `an added food replaces the last one with that name`() = runTest {
+        repository.saveMyFood(MyFood("Bigos", Makeup(sealed = true)))
+        repository.saveMyFood(MyFood(" bigos", Makeup(setOf(Ingredient.EGGS))))
+        assertEquals(Makeup(setOf(Ingredient.EGGS)), repository.myFoods().single().makeup())
+    }
+
+    @Test
+    fun `updating an item that is gone does nothing`() = runTest {
+        repository.updateItem("gone", ItemDetails(repository.addLocation("Pantry"), "Rice"))
+        assertNull(repository.item("gone"))
     }
 }

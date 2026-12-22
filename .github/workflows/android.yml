@@ -24,7 +24,16 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew lintDebug testDebugUnitTest assembleDebug
+      # The release build strips unused code, which can break in ways the debug build doesn't.
+      - run: ./gradlew lintDebug createDebugUnitTestCoverageReport assembleDebug assembleRelease
+      # Which tests failed and why, and which lines no test runs.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: android-test-reports
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest
+            android/app/build/reports/coverage/test/debug
       - uses: actions/upload-artifact@v7
         with:
           name: stockroom-debug-apk

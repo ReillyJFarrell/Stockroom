@@ -4,8 +4,9 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import kotlinx.coroutines.flow.Flow
+import com.reillyfarrell.stockroom.data.food.MyFood
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface StockroomDao {
@@ -73,6 +74,26 @@ interface StockroomDao {
     )
     fun observeRunningLow(): Flow<List<ItemWithLocation>>
 
+    @Query(
+        """
+        SELECT i.*, l.name AS location_name
+        FROM items i JOIN locations l ON l.id = i.location_id
+        WHERE i.deleted = 0 AND i.barcode = :barcode
+        ORDER BY l.name COLLATE NOCASE, i.name COLLATE NOCASE, i.id
+        """,
+    )
+    suspend fun findByBarcode(barcode: String): List<ItemWithLocation>
+
+    @Query(
+        """
+        SELECT i.*, l.name AS location_name
+        FROM items i JOIN locations l ON l.id = i.location_id
+        WHERE i.deleted = 0 AND i.name = :name COLLATE NOCASE
+        ORDER BY l.name COLLATE NOCASE, i.id
+        """,
+    )
+    suspend fun findByName(name: String): List<ItemWithLocation>
+
     @Query("SELECT * FROM items WHERE id = :id AND deleted = 0")
     suspend fun getItem(id: String): ItemEntity?
 
@@ -90,4 +111,20 @@ interface StockroomDao {
         """,
     )
     suspend fun changeQuantity(id: String, change: Int)
+
+    @Query("SELECT * FROM my_foods")
+    suspend fun getMyFoods(): List<MyFood>
+
+    @Upsert
+    suspend fun saveMyFood(food: MyFood)
+
+    @Query(
+        """
+        SELECT i.*, l.name AS location_name
+        FROM items i JOIN locations l ON l.id = i.location_id
+        WHERE i.deleted = 0 AND i.quantity > 0
+        ORDER BY i.name COLLATE NOCASE, i.id
+        """,
+    )
+    fun observeInStock(): Flow<List<ItemWithLocation>>
 }

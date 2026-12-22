@@ -1,10 +1,10 @@
 package com.reillyfarrell.stockroom.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,10 +23,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.reillyfarrell.stockroom.R
+import com.reillyfarrell.stockroom.ui.account.AccountScreen
 import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.recipes.RecipeScreen
+import com.reillyfarrell.stockroom.ui.recipes.RecipesScreen
+import com.reillyfarrell.stockroom.ui.scan.ScanScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -38,9 +42,31 @@ data class LocationsRoute(val adding: Boolean = false)
 @Serializable
 data class LocationRoute(val id: String)
 
+@Serializable
+data object AccountRoute
+
+@Serializable
+data object RecipesRoute
+
+@Serializable
+data class RecipeRoute(val id: String)
+
 /** Without an id, the screen adds a new item. */
 @Serializable
-data class ItemRoute(val id: String? = null, val locationId: String? = null)
+data class ItemRoute(
+    val id: String? = null,
+    val locationId: String? = null,
+    val barcode: String? = null,
+    val name: String? = null,
+    /** The kind of food a scanned product is, as Foods names it. */
+    val food: String? = null,
+    /** The barcode couldn't be looked up, so the missing name isn't final. */
+    val lookupFailed: Boolean = false,
+)
+
+/** New items go in this location unless the person picks another. */
+@Serializable
+data class ScanRoute(val locationId: String? = null)
 
 @Composable
 fun StockroomNavigation() {
@@ -48,7 +74,8 @@ fun StockroomNavigation() {
     val destination = navController.currentBackStackEntryAsState().value?.destination
     val onHome = destination?.hasRoute<HomeRoute>() == true
     val onLocations = destination?.hasRoute<LocationsRoute>() == true
-    val showTabs = onHome || onLocations
+    val onRecipes = destination?.hasRoute<RecipesRoute>() == true
+    val showTabs = onHome || onLocations || onRecipes
 
     Column(Modifier.fillMaxSize()) {
         NavHost(
@@ -62,8 +89,10 @@ fun StockroomNavigation() {
             composable<HomeRoute> {
                 HomeScreen(
                     onAddItem = { navController.navigate(ItemRoute()) },
+                    onScan = { navController.navigate(ScanRoute()) },
                     onAddLocation = { navController.openTab(LocationsRoute(adding = true)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
+                    onOpenAccount = { navController.navigate(AccountRoute) },
                 )
             }
             composable<LocationsRoute> { entry ->
@@ -72,13 +101,24 @@ fun StockroomNavigation() {
                     startAdding = entry.toRoute<LocationsRoute>().adding,
                 )
             }
+            composable<RecipesRoute> { RecipesScreen(onOpenRecipe = { navController.navigate(RecipeRoute(it)) }) }
+            composable<RecipeRoute> { RecipeScreen(onBack = { navController.popBackStack() }) }
             composable<LocationRoute> {
                 LocationScreen(
                     onBack = { navController.popBackStack() },
                     onAddItem = { navController.navigate(ItemRoute(locationId = it)) },
+                    onScan = { navController.navigate(ScanRoute(locationId = it)) },
                     onOpenItem = { navController.navigate(ItemRoute(it)) },
                 )
             }
+            composable<ScanRoute> { entry ->
+                val locationId = entry.toRoute<ScanRoute>().locationId
+                ScanScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddItem = { navController.navigate(it.copy(locationId = locationId)) },
+                )
+            }
+            composable<AccountRoute> { AccountScreen(onBack = { navController.popBackStack() }) }
             composable<ItemRoute> { ItemScreen(onDone = { navController.popBackStack() }) }
         }
         if (showTabs) {
@@ -94,6 +134,12 @@ fun StockroomNavigation() {
                     onClick = { navController.openTab(LocationsRoute()) },
                     icon = { Icon(painterResource(R.drawable.ic_shelves), contentDescription = null) },
                     label = { Text(stringResource(R.string.locations)) },
+                )
+                NavigationBarItem(
+                    selected = onRecipes,
+                    onClick = { navController.openTab(RecipesRoute) },
+                    icon = { Icon(painterResource(R.drawable.ic_recipes), contentDescription = null) },
+                    label = { Text(stringResource(R.string.recipes)) },
                 )
             }
         }

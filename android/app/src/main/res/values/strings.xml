@@ -53,5 +53,115 @@
     <string name="item_no_expiry">No expiry date</string>
     <string name="item_set_date">Set date</string>
     <string name="item_clear_date">Clear date</string>
+    <string name="item_estimate_room">Estimate for %1$s: about %2$s at room temperature. If the package has a date, use that.</string>
+    <string name="item_estimate_fridge">Estimate for %1$s: about %2$s in the fridge. If the package has a date, use that.</string>
+    <string name="item_estimate_freezer">Estimate for %1$s: about %2$s in the freezer. If the package has a date, use that.</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <string name="food_unknown">Stockroom doesn\'t know this one. If it\'s food, say what\'s in it to get an expiry date.</string>
+    <string name="food_add">Add this food</string>
+    <string name="food_change">Change what\'s in it</string>
+    <string name="food_title">What\'s in %s?</string>
+    <string name="food_hint">Check everything that applies.</string>
+    <string name="food_keep_cold">This usually needs a fridge or freezer, so there\'s no date for where it is now.</string>
+    <string name="food_sealed">Sealed can, jar or pouch that doesn\'t need a fridge</string>
+    <string name="ingredient_raw_meat">Raw meat or poultry</string>
+    <string name="ingredient_raw_fish">Raw fish or seafood</string>
+    <string name="ingredient_cooked_meat">Cooked meat, poultry or fish</string>
+    <string name="ingredient_eggs">Eggs</string>
+    <string name="ingredient_milk">Milk, cream, yogurt or soft cheese</string>
+    <string name="ingredient_hard_cheese">Hard cheese or butter</string>
+    <string name="ingredient_fruit">Fresh fruit</string>
+    <string name="ingredient_vegetables">Vegetables or fresh herbs</string>
+    <string name="ingredient_cooked_grains">Cooked rice, pasta, beans or potatoes</string>
+    <string name="ingredient_bread">Bread, cake or pastry</string>
+    <string name="ingredient_dry_grains">Flour, oats or other dry grains</string>
+    <string name="ingredient_nuts">Nuts or seeds</string>
+    <string name="ingredient_dried_fruit">Dried fruit</string>
+    <string name="ingredient_oil">Oil</string>
+    <string name="ingredient_sugar">Sugar, honey or chocolate</string>
     <string name="item_barcode">Barcode</string>
+
+    <string name="scan">Scan</string>
+    <string name="scan_hint">Point at a barcode, or tap a name when one appears</string>
+    <string name="scan_source">Product names come from Open Food Facts</string>
+    <string name="scan_type_instead">Type it instead</string>
+    <string name="scan_looking_up">Looking up this product…</string>
+    <string name="scan_needs_camera">Stockroom needs the camera to scan things. It doesn\'t save or send pictures.</string>
+    <string name="scan_allow_camera">Allow camera</string>
+    <string name="scan_open_settings">Open settings</string>
+    <string name="scan_no_camera">No camera is available right now.</string>
+    <string name="scan_already_have">You already have this</string>
+    <string name="scan_where_and_count">%1$s, %2$d here</string>
+    <string name="scan_add_one">Add one</string>
+    <string name="scan_add_new">Add as a new item</string>
+    <string name="scan_added">%1$s: now %2$d</string>
+    <string name="item_name_not_found">No name found for this barcode. Type one and it will be saved.</string>
+    <string name="item_name_offline">Couldn\'t look up this barcode. Type a name for now.</string>
+
+    <string name="recipes">Recipes</string>
+    <string name="recipe_import">Add PDF</string>
+    <string name="recipes_empty">Add a PDF of a recipe, and Stockroom checks which ingredients you have.</string>
+    <string name="recipe_reading">Reading the PDF…</string>
+    <string name="recipe_nothing_found">No list of ingredients was found in that PDF.</string>
+    <string name="recipe_cant_open">That PDF couldn\'t be opened. It may be damaged or have a password.</string>
+    <plurals name="recipes_added">
+        <item quantity="one">Added %d recipe. Check the amounts against the PDF, because fractions can be misread.</item>
+        <item quantity="other">Added %d recipes. Check the amounts against the PDF, because fractions can be misread.</item>
+    </plurals>
+    <string name="recipe_ready">You can cook this</string>
+    <plurals name="recipe_ready_with_swaps">
+        <item quantity="one">You can cook this with %d swap</item>
+        <item quantity="other">You can cook this with %d swaps</item>
+    </plurals>
+    <plurals name="recipe_missing">
+        <item quantity="one">Missing %1$d: %2$s</item>
+        <item quantity="other">Missing %1$d: %2$s</item>
+    </plurals>
+    <string name="recipe_no_ingredients">No ingredients listed</string>
+    <string name="recipe_edit">Edit</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_directions">Directions</string>
+    <string name="recipe_one_per_line">One per line</string>
+    <string name="recipe_amounts_hint">Check that you have enough, because Stockroom doesn\'t compare amounts. If one looks wrong, tap Edit to correct it.</string>
+    <string name="recipe_have">You have: %s</string>
+    <string name="recipe_similar">Possible swap: %s</string>
+    <string name="recipe_assumed">Most kitchens have this</string>
+    <string name="recipe_not_in_stock">Not in stock</string>
+
+    <string name="account">Account</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_title">Back up and sync</string>
+    <string name="sign_in_body">Sign in to back up what\'s on this phone and see it on your other devices. Stockroom also works without an account.</string>
+    <string name="sign_in_failed">Sign-in didn\'t work. Check your connection and try again.</string>
+    <string name="sign_in_no_browser">Signing in needs a web browser, and this phone doesn\'t have one.</string>
+    <string name="signed_in_as">Signed in as</string>
+    <string name="your_account">Your account</string>
+    <string name="syncing">Syncing…</string>
+    <string name="not_synced_yet">Not synced yet</string>
+    <string name="all_backed_up">Everything is backed up</string>
+    <plurals name="changes_waiting">
+        <item quantity="one">%d change waiting to be backed up</item>
+        <item quantity="other">%d changes waiting to be backed up</item>
+    </plurals>
+    <string name="last_synced">Last synced %s</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes and foods you added are deleted.</string>
+    <string name="sign_out_lose_title">Some changes aren\'t backed up</string>
+    <plurals name="sign_out_lose_body">
+        <item quantity="one">%d change couldn\'t be sent. Signing out now deletes it for good.</item>
+        <item quantity="other">%d changes couldn\'t be sent. Signing out now deletes them for good.</item>
+    </plurals>
+    <string name="sign_out_anyway">Sign out anyway</string>
 </resources>

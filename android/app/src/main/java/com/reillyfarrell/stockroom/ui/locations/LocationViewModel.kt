@@ -8,14 +8,14 @@ import com.reillyfarrell.stockroom.data.ItemEntity
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.ui.LocationRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Clock
-import java.time.LocalDate
-import javax.inject.Inject
 
 data class LocationState(val name: String, val items: List<ItemEntity>, val today: LocalDate)
 

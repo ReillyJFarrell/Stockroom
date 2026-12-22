@@ -13,7 +13,8 @@
     "test": "vitest run",
     "migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "openapi": "tsx scripts/openapi.ts"
+    "openapi": "tsx scripts/openapi.ts",
+    "test-server": "tsx test/support/server.ts"
   },
   "dependencies": {
     "@aws-sdk/client-ssm": "^3.1195.0",

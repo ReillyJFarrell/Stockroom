@@ -2,9 +2,13 @@ package com.reillyfarrell.stockroom.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.reillyfarrell.stockroom.account.Session
 import com.reillyfarrell.stockroom.data.ItemWithLocation
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +16,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import java.time.Clock
-import java.time.LocalDate
-import javax.inject.Inject
 
 const val EXPIRING_SOON_DAYS = 7L
 
@@ -26,7 +27,13 @@ data class HomeState(
 )
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(repository: StockroomRepository, clock: Clock) : ViewModel() {
+class HomeViewModel @Inject constructor(
+    repository: StockroomRepository,
+    session: Session,
+    clock: Clock,
+) : ViewModel() {
+    val canSignIn = session.isAvailable
+
     /** Null until the first read finishes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<HomeState?> =

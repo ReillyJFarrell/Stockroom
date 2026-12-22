@@ -1,10 +1,11 @@
 package com.reillyfarrell.stockroom.data
 
-import kotlinx.coroutines.flow.Flow
+import com.reillyfarrell.stockroom.data.food.MyFood
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 
 /** The parts of an item that a person fills in. */
 data class ItemDetails(
@@ -24,6 +25,7 @@ data class ItemDetails(
 class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     val locations: Flow<List<LocationWithCount>> = dao.observeLocations()
     val runningLow: Flow<List<ItemWithLocation>> = dao.observeRunningLow()
+    val inStock: Flow<List<ItemWithLocation>> = dao.observeInStock()
 
     fun location(id: String): Flow<LocationEntity?> = dao.observeLocation(id)
 
@@ -39,6 +41,10 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
 
     /** Returns false if the location still holds items, and leaves it alone. */
     suspend fun deleteLocation(id: String): Boolean = dao.deleteLocationIfEmpty(id)
+
+    suspend fun itemsWithBarcode(barcode: String): List<ItemWithLocation> = dao.findByBarcode(barcode)
+
+    suspend fun itemsNamed(name: String): List<ItemWithLocation> = dao.findByName(name)
 
     suspend fun item(id: String): ItemEntity? = dao.getItem(id)
 
@@ -56,6 +62,11 @@ class StockroomRepository @Inject constructor(private val dao: StockroomDao) {
     suspend fun deleteItem(id: String) = dao.markItemDeleted(id)
 
     suspend fun changeQuantity(id: String, change: Int) = dao.changeQuantity(id, change)
+
+    suspend fun myFoods(): List<MyFood> = dao.getMyFoods()
+
+    /** Replaces what was saved under the same name. */
+    suspend fun saveMyFood(food: MyFood) = dao.saveMyFood(food)
 }
 
 private fun ItemDetails.toEntity(id: String, sync: SyncState) = ItemEntity(

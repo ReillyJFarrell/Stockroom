@@ -1,0 +1,52 @@
+name: Sync
+
+# Runs the phone's sync code against the real API, so a change to either side
+# that breaks the other is caught.
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "api/**", ".github/workflows/sync.yml"]
+  pull_request:
+    paths: ["android/**", "api/**", ".github/workflows/sync.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phone-and-api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: stockroom
+          POSTGRES_PASSWORD: stockroom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+        working-directory: api
+      - name: Start the API
+        working-directory: api
+        run: |
+          npm run test-server &
+          curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            --output /dev/null http://127.0.0.1:3999/test-token
+      - run: ./gradlew testDebugUnitTest --tests '*SyncEngineTest'
+        working-directory: android
+        env:
+          STOCKROOM_TEST_API: http://127.0.0.1:3999

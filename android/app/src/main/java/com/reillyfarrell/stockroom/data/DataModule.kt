@@ -8,7 +8,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
+import java.time.Duration
 import javax.inject.Singleton
+import okhttp3.OkHttpClient
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,6 +22,11 @@ object DataModule {
 
     @Provides
     fun dao(database: StockroomDatabase): StockroomDao = database.dao()
+
+    @Provides
+    @Singleton
+    fun httpClient(): OkHttpClient =
+        OkHttpClient.Builder().callTimeout(Duration.ofSeconds(8)).build()
 
     @Provides
     fun clock(): Clock = Clock.systemDefaultZone()

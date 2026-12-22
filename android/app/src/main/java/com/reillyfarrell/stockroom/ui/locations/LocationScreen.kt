@@ -29,7 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemEntity
-import com.reillyfarrell.stockroom.ui.common.AddButton
+import com.reillyfarrell.stockroom.ui.common.AddItemButtons
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.expiryText
 import kotlinx.coroutines.launch
@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 fun LocationScreen(
     onBack: () -> Unit,
     onAddItem: (locationId: String) -> Unit,
+    onScan: (locationId: String) -> Unit,
     onOpenItem: (String) -> Unit,
     viewModel: LocationViewModel = hiltViewModel(),
 ) {
@@ -46,6 +47,7 @@ fun LocationScreen(
         state = state,
         onBack = onBack,
         onAddItem = { onAddItem(viewModel.locationId) },
+        onScan = { onScan(viewModel.locationId) },
         onOpenItem = onOpenItem,
         onChangeQuantity = viewModel::changeQuantity,
         onDelete = { viewModel.delete(onDeleted = onBack) },
@@ -57,6 +59,7 @@ fun LocationContent(
     state: LocationState?,
     onBack: () -> Unit,
     onAddItem: () -> Unit,
+    onScan: () -> Unit,
     onOpenItem: (String) -> Unit,
     onChangeQuantity: (id: String, change: Int) -> Unit,
     onDelete: () -> Unit,
@@ -83,7 +86,7 @@ fun LocationContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            AddButton(stringResource(R.string.add_item), onClick = onAddItem)
+            AddItemButtons(onScan, onAddItem)
         },
     ) { padding ->
         if (state == null) return@Scaffold
@@ -94,7 +97,7 @@ fun LocationContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 152.dp)) {
             items(state.items, key = { it.id }) { item ->
                 ListItem(
                     modifier = Modifier.clickable { onOpenItem(item.id) },

@@ -34,7 +34,7 @@ class StockroomFlowTest {
 
         tap("Pantry")
         waitFor("Nothing here yet.")
-        tap("Add item")
+        compose.onNodeWithContentDescription("Add item").performClick()
         waitFor("Barcode")
         compose.onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Name").performTextInput("Rice")
