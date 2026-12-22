@@ -9,8 +9,12 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.food.Estimate
+import com.reillyfarrell.stockroom.data.food.Foods
+import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.ui.ItemRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +36,8 @@ data class ItemForm(
     val quantity: String = "1",
     val lowStockThreshold: String = "",
     val expiresOn: LocalDate? = null,
+    /** Where [expiresOn] came from, if the app worked it out. */
+    val estimate: Estimate? = null,
     val barcode: String = "",
 ) {
     /** Null while something required is missing. */
@@ -62,6 +68,7 @@ data class ItemState(
 class ItemViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repository: StockroomRepository,
+    private val clock: Clock,
 ) : ViewModel() {
     private val route = savedState.toRoute<ItemRoute>()
     private val _state = MutableStateFlow(ItemState(isNew = route.id == null, nameHint = nameHint()))
@@ -69,6 +76,9 @@ class ItemViewModel @Inject constructor(
 
     /** Set once, so a double tap can't add the same item twice. */
     private var closing = false
+
+    /** Only new items get estimates, and only until the person sets or clears the date. */
+    private var estimating = route.id == null
 
     init {
         viewModelScope.launch {
@@ -90,7 +100,7 @@ class ItemViewModel @Inject constructor(
                     barcode = item.barcode.orEmpty(),
                 )
             }
-            _state.update { it.copy(locations = locations, form = form) }
+            _state.update { it.copy(locations = locations, form = form.withEstimate(locations)) }
         }
     }
 
@@ -103,7 +113,10 @@ class ItemViewModel @Inject constructor(
     fun setLowStockThreshold(text: String) =
         edit { copy(lowStockThreshold = asCount(text) ?: lowStockThreshold) }
 
-    fun setExpiry(date: LocalDate?) = edit { copy(expiresOn = date) }
+    fun setExpiry(date: LocalDate?) {
+        estimating = false
+        edit { copy(expiresOn = date, estimate = null) }
+    }
 
     fun setBarcode(text: String) = edit {
         copy(barcode = text.filter { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' || it == '-' }.take(MAX_BARCODE_LENGTH))
@@ -136,7 +149,17 @@ class ItemViewModel @Inject constructor(
         }
     }
 
-    private fun edit(change: ItemForm.() -> ItemForm) = _state.update { it.copy(form = it.form?.change()) }
+    private fun edit(change: ItemForm.() -> ItemForm) =
+        _state.update { it.copy(form = it.form?.change()?.withEstimate(it.locations)) }
+
+    /** Counts from today, the day the item was scanned or typed in. */
+    private fun ItemForm.withEstimate(locations: List<LocationWithCount>): ItemForm {
+        if (!estimating) return this
+        val food = route.food?.let(Foods::named) ?: Foods.find(name)
+        val storage = locations.find { it.id == locationId }?.let { Storage.of(it.name) }
+        val estimate = food?.estimate(storage)
+        return copy(expiresOn = estimate?.let { LocalDate.now(clock).plus(it.lasts) }, estimate = estimate)
+    }
 
     /** Null if the text isn't a count the API would accept. */
     private fun asCount(text: String): String? =

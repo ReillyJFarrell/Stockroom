@@ -16,7 +16,11 @@ import okhttp3.Request
 import okhttp3.coroutines.executeAsync
 
 sealed interface LookupResult {
-    data class Found(val name: String) : LookupResult
+    data class Found(
+        val name: String,
+        /** Tags such as "en:chocolate-spreads", from broad to exact. */
+        val categories: List<String> = emptyList(),
+    ) : LookupResult
 
     data object NotFound : LookupResult
 
@@ -24,7 +28,7 @@ sealed interface LookupResult {
     data object Unavailable : LookupResult
 }
 
-/** Finds product names in Open Food Facts, a free and open database. */
+/** Finds products in Open Food Facts, a free and open database. */
 class ProductLookup(private val client: OkHttpClient, private val baseUrl: HttpUrl) {
     @Inject
     constructor(client: OkHttpClient) : this(client, "https://world.openfoodfacts.org/".toHttpUrl())
@@ -33,7 +37,7 @@ class ProductLookup(private val client: OkHttpClient, private val baseUrl: HttpU
         val url = baseUrl.newBuilder()
             .addPathSegments("api/v2/product")
             .addPathSegment(barcode)
-            .addQueryParameter("fields", "product_name,brands")
+            .addQueryParameter("fields", "product_name,brands,categories_tags")
             .build()
         val request = Request.Builder()
             .url(url)
@@ -65,6 +69,7 @@ class ProductLookup(private val client: OkHttpClient, private val baseUrl: HttpU
         val brand = product?.brands?.substringBefore(',')?.trim().orEmpty()
         return LookupResult.Found(
             if (brand.isEmpty() || name.contains(brand, ignoreCase = true)) name else "$brand $name",
+            product?.categories.orEmpty(),
         )
     }
 
@@ -75,6 +80,7 @@ class ProductLookup(private val client: OkHttpClient, private val baseUrl: HttpU
     private data class Product(
         @SerialName("product_name") val name: String? = null,
         val brands: String? = null,
+        @SerialName("categories_tags") val categories: List<String>? = null,
     )
 
     private companion object {

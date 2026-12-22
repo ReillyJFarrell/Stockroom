@@ -6,6 +6,7 @@ import com.reillyfarrell.stockroom.data.ItemWithLocation
 import com.reillyfarrell.stockroom.data.LookupResult
 import com.reillyfarrell.stockroom.data.ProductLookup
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.food.Foods
 import com.reillyfarrell.stockroom.ui.ItemRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -120,9 +121,11 @@ class ScanViewModel @Inject constructor(
 
     private suspend fun lookUp(barcode: String): ItemRoute {
         val result = products.find(barcode)
+        val product = result as? LookupResult.Found
         return ItemRoute(
             barcode = barcode,
-            name = (result as? LookupResult.Found)?.name,
+            name = product?.name,
+            food = product?.let { Foods.find(it.name, it.categories) }?.name,
             lookupFailed = result == LookupResult.Unavailable,
         )
     }

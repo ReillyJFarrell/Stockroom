@@ -30,6 +30,10 @@ barcodes, works offline, and can sign in and sync. Next is putting the API onlin
   [Open Food Facts](https://world.openfoodfacts.org). For things without a
   barcode, it suggests names from what it recognizes and from the print on the
   package. Pictures never leave the phone.
+- **Expiry estimates.** New food gets a suggested expiry date, counted from the day
+  it's added. The app works out what the food is from its name or Open Food Facts
+  categories, and how it's stored from the name of its location. The times are based
+  on the USDA's [FoodKeeper data](https://catalog-old.data.gov/dataset/fsis-foodkeeper-data).
 
 The full API is described in [`api/openapi.json`](api/openapi.json), which is
 generated from the same schemas that validate requests.

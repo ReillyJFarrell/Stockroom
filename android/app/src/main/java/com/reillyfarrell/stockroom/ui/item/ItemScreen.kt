@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +44,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.LocationWithCount
+import com.reillyfarrell.stockroom.data.food.Estimate
+import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.formatDate
 import java.time.Instant
@@ -84,7 +87,7 @@ fun ItemScreen(onDone: () -> Unit, viewModel: ItemViewModel = hiltViewModel()) {
             )
             LocationField(form.locationId, state.locations, viewModel::setLocation)
             NumberField(form.quantity, viewModel::setQuantity, stringResource(R.string.item_quantity))
-            ExpiryField(form.expiresOn, viewModel::setExpiry)
+            ExpiryField(form.expiresOn, form.estimate, viewModel::setExpiry)
             NumberField(
                 form.lowStockThreshold,
                 viewModel::setLowStockThreshold,
@@ -150,7 +153,7 @@ private fun LocationField(selectedId: String?, locations: List<LocationWithCount
 }
 
 @Composable
-private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
+private fun ExpiryField(date: LocalDate?, estimate: Estimate?, onChange: (LocalDate?) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -160,6 +163,13 @@ private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(date?.let(::formatDate) ?: stringResource(R.string.item_no_expiry))
+            if (estimate != null) {
+                Text(
+                    estimateText(estimate),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (date != null) {
             TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.item_clear_date)) }
@@ -176,6 +186,22 @@ private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
             },
         )
     }
+}
+
+@Composable
+private fun estimateText(estimate: Estimate): String {
+    val lasts = estimate.lasts
+    val (unit, count) = when {
+        lasts.years > 0 -> R.plurals.years to lasts.years
+        lasts.months > 0 -> R.plurals.months to lasts.months
+        else -> R.plurals.days to lasts.days
+    }
+    val text = when (estimate.storage) {
+        Storage.ROOM -> R.string.item_estimate_room
+        Storage.FRIDGE -> R.string.item_estimate_fridge
+        Storage.FREEZER -> R.string.item_estimate_freezer
+    }
+    return stringResource(text, estimate.food, pluralStringResource(unit, count, count))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

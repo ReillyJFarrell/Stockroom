@@ -53,6 +53,21 @@
     <string name="item_no_expiry">No expiry date</string>
     <string name="item_set_date">Set date</string>
     <string name="item_clear_date">Clear date</string>
+    <string name="item_estimate_room">Estimate for %1$s: about %2$s at room temperature. If the package has a date, use that.</string>
+    <string name="item_estimate_fridge">Estimate for %1$s: about %2$s in the fridge. If the package has a date, use that.</string>
+    <string name="item_estimate_freezer">Estimate for %1$s: about %2$s in the freezer. If the package has a date, use that.</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
     <string name="item_barcode">Barcode</string>
 
     <string name="scan">Scan</string>

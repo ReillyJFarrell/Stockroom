@@ -28,6 +28,12 @@ class ProductLookupTest {
     }
 
     @Test
+    fun `keeps the categories`() {
+        val result = find(200, """{"product":{"product_name":"Nutella","categories_tags":["en:spreads"]}}""")
+        assertEquals(LookupResult.Found("Nutella", listOf("en:spreads")), result)
+    }
+
+    @Test
     fun `does not repeat a brand that is already in the name`() {
         val result = find(200, """{"product":{"product_name":"Nutella","brands":"Nutella"}}""")
         assertEquals(LookupResult.Found("Nutella"), result)

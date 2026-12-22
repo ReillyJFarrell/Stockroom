@@ -65,6 +65,13 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun `a food product opens the form knowing what it is`() = runBlocking {
+        respondWith("""{"product":{"product_name":"Nutella","categories_tags":["en:chocolate-spreads"]}}""")
+        viewModel.onBarcode(NUTELLA)
+        assertEquals("chocolate spread", await<ScanState.AddItem>().route.food)
+    }
+
+    @Test
     fun `an unknown product still opens the form with its barcode`() = runBlocking {
         respondWith("""{"status":0}""")
         viewModel.onBarcode(NUTELLA)

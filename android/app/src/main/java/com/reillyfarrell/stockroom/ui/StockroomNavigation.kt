@@ -50,6 +50,8 @@ data class ItemRoute(
     val locationId: String? = null,
     val barcode: String? = null,
     val name: String? = null,
+    /** The kind of food a scanned product is, as Foods names it. */
+    val food: String? = null,
     /** The barcode couldn't be looked up, so the missing name isn't final. */
     val lookupFailed: Boolean = false,
 )
