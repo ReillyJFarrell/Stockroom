@@ -5,9 +5,14 @@ import com.reillyfarrell.stockroom.data.ItemEntity
 import com.reillyfarrell.stockroom.data.LocationEntity
 import com.reillyfarrell.stockroom.data.StockroomDatabase
 import com.reillyfarrell.stockroom.data.SyncState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Clock
 import java.time.LocalDate
+
+private const val MAX_FOLLOW_UPS = 3
 
 /**
  * Sends this phone's changes to the API and stores what comes back.
@@ -15,31 +20,55 @@ import java.time.LocalDate
  * The person can keep editing while a sync is running, so a row is only
  * replaced with the API's copy if it's still the same as when it was sent.
  */
-class SyncEngine(private val database: StockroomDatabase, private val api: SyncApi) {
+class SyncEngine(
+    private val database: StockroomDatabase,
+    private val api: SyncApi,
+    private val clock: Clock,
+) {
     private val dao = database.syncDao()
     private val mutex = Mutex()
 
-    suspend fun sync(accessToken: String) = mutex.withLock {
+    val progress: Flow<SyncProgress?> = dao.observeProgress()
+    val unsentCount: Flow<Int> = dao.observeUnsentCount()
+
+    /**
+     * Anything added before the first sign-in joins that account. [getToken] runs
+     * once no other sync or [clear] is, so it can stop a sync after a sign-out.
+     */
+    suspend fun sync(accountId: String, getToken: suspend () -> String) = mutex.withLock {
+        val accessToken = getToken()
+        val owner = dao.progress()?.accountId
+        // Never mix two people's things, even if the last one didn't sign out properly.
+        if (owner != null && owner != accountId) removeEverything()
+
+        var followUps = 0
         do {
             // Locations go first, because the API refuses items in places it doesn't know.
             val locations = dao.unsentLocations(MAX_ROWS_PER_SYNC)
             val items = if (locations.size < MAX_ROWS_PER_SYNC) dao.unsentItems(MAX_ROWS_PER_SYNC) else emptyList()
             val response = api.sync(
                 accessToken,
-                SyncRequest(dao.cursor() ?: 0, locations.map { it.toPushed() }, items.map { it.toPushed() }),
+                SyncRequest(dao.progress()?.cursor ?: 0, locations.map { it.toPushed() }, items.map { it.toPushed() }),
             )
-            database.withTransaction { apply(response, locations, items) }
-            // A full batch means there may be more to send.
-        } while (locations.size == MAX_ROWS_PER_SYNC || items.size == MAX_ROWS_PER_SYNC)
+            database.withTransaction {
+                apply(response, locations, items)
+                dao.saveProgress(
+                    SyncProgress(accountId = accountId, cursor = response.cursor, syncedAt = clock.instant()),
+                )
+            }
+            val fullBatch = locations.size == MAX_ROWS_PER_SYNC || items.size == MAX_ROWS_PER_SYNC
+            // Something is also left over if it was edited during the sync, or if a
+            // conflict needs a second try. The limit is there in case that never ends.
+        } while (fullBatch || (dao.observeUnsentCount().first() > 0 && followUps++ < MAX_FOLLOW_UPS))
     }
 
     /** Forgets everything on this phone, so the next person to sign in starts clean. */
-    suspend fun clear() = mutex.withLock {
-        database.withTransaction {
-            dao.clearItems()
-            dao.clearLocations()
-            dao.clearProgress()
-        }
+    suspend fun clear() = mutex.withLock { removeEverything() }
+
+    private suspend fun removeEverything() = database.withTransaction {
+        dao.clearItems()
+        dao.clearLocations()
+        dao.clearProgress()
     }
 
     private suspend fun apply(
@@ -86,7 +115,6 @@ class SyncEngine(private val database: StockroomDatabase, private val api: SyncA
 
         restoreLocationsStillInUse(response)
         dao.removeDeletedLocations()
-        dao.saveProgress(SyncProgress(cursor = response.cursor))
     }
 
     /**

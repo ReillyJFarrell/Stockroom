@@ -7,6 +7,9 @@ plugins {
     alias(libs.plugins.room)
 }
 
+/** Settings from gradle.properties. None are secret, since every copy of the app has them. */
+fun setting(name: String) = providers.gradleProperty("stockroom.$name").get()
+
 android {
     namespace = "com.reillyfarrell.stockroom"
     compileSdk {
@@ -19,6 +22,14 @@ android {
         targetSdk = 37
         versionCode = 2
         versionName = "0.2.0"
+
+        buildConfigField("String", "API_URL", "\"${setting("apiUrl")}\"")
+        buildConfigField("String", "AUTH0_DOMAIN", "\"${setting("auth0Domain")}\"")
+        buildConfigField("String", "AUTH0_CLIENT_ID", "\"${setting("auth0ClientId")}\"")
+        buildConfigField("String", "AUTH_AUDIENCE", "\"${setting("authAudience")}\"")
+        // The address the browser returns to after sign-in.
+        manifestPlaceholders["auth0Scheme"] = "stockroom"
+        manifestPlaceholders["auth0Domain"] = setting("auth0Domain").ifEmpty { "not-set.invalid" }
 
         // Phones and emulators from about the last ten years. Each kind of processor
         // adds around 30 MB of recognition code.
@@ -78,6 +89,12 @@ dependencies {
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.mlkit.image.labeling.custom)
     implementation(libs.mlkit.text.recognition)
+
+    implementation(libs.auth0)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

@@ -7,6 +7,7 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.reillyfarrell.stockroom.data.sync.SyncDao
 import com.reillyfarrell.stockroom.data.sync.SyncProgress
+import java.time.Instant
 import java.time.LocalDate
 
 @Database(
@@ -21,11 +22,17 @@ abstract class StockroomDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 }
 
-/** Stored as YYYY-MM-DD, which also sorts and compares correctly as text. */
+/** Dates are stored as YYYY-MM-DD, which also sorts and compares correctly as text. */
 class DateConverters {
     @TypeConverter
     fun toText(date: LocalDate?): String? = date?.toString()
 
     @TypeConverter
     fun toDate(text: String?): LocalDate? = text?.let(LocalDate::parse)
+
+    @TypeConverter
+    fun toMillis(instant: Instant?): Long? = instant?.toEpochMilli()
+
+    @TypeConverter
+    fun toInstant(millis: Long?): Instant? = millis?.let(Instant::ofEpochMilli)
 }

@@ -22,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.IOException
+import java.time.Clock
 import java.time.LocalDate
 
 /**
@@ -60,13 +61,14 @@ class SyncEngineTest {
                 response
             },
         ).build()
-        private val engine = SyncEngine(database, SyncApi(client, apiUrl!!.toHttpUrl()))
+        private val engine = SyncEngine(database, SyncApi(client, apiUrl!!.toHttpUrl()), Clock.systemUTC())
 
         init {
             phones += this
         }
 
-        suspend fun sync(accessToken: String = token) = engine.sync(accessToken)
+        suspend fun sync(accessToken: String = token, accountId: String = "me") =
+            engine.sync(accountId) { accessToken }
 
         suspend fun clear() = engine.clear()
 
@@ -82,8 +84,7 @@ class SyncEngineTest {
     @Before
     fun setUp() {
         assumeNotNull(apiUrl)
-        token = OkHttpClient().newCall(Request.Builder().url("$apiUrl/test-token").build())
-            .execute().use { it.body.string() }
+        token = newToken()
         alice = Phone()
         bob = Phone()
     }
@@ -137,17 +138,16 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `an edit made during a sync is kept and sent next time`() = runBlocking {
+    fun `an edit made during a sync is kept and sent too`() = runBlocking {
         val (_, milk) = stockBothPhones()
         alice.repository.changeQuantity(milk, 1)
         alice.beforeResponse = { alice.repository.changeQuantity(milk, 1) }
 
         alice.sync()
-        assertEquals(mapOf("Milk" to 3), alice.items())
-        assertEquals(1, alice.unsent())
-
-        alice.sync()
         bob.sync()
+
+        assertEquals(mapOf("Milk" to 3), alice.items())
+        assertEquals(0, alice.unsent())
         assertEquals(mapOf("Milk" to 3), bob.items())
     }
 
@@ -172,7 +172,7 @@ class SyncEngineTest {
         alice.sync()
         bob.repository.addItem(ItemDetails(pantry, "Rice"))
 
-        repeat(2) { bob.sync() }
+        bob.sync()
         alice.sync()
 
         assertEquals(0, bob.unsent())
@@ -231,9 +231,25 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `signing in as someone else doesn't give them the last person's things`() = runBlocking {
+        val (_, milk) = stockBothPhones()
+        alice.repository.changeQuantity(milk, 1)
+        val someoneElse = newToken()
+
+        alice.sync(someoneElse, accountId = "someone else")
+
+        assertEquals(emptyList<String>(), alice.locationNames())
+        assertEquals(mapOf("Milk" to 1), bob.items())
+    }
+
+    @Test
     fun `a bad token is reported as signed out`() {
         assertThrows(SignedOutException::class.java) { runBlocking { alice.sync("expired") } }
     }
+
+    /** For a new account each time. */
+    private fun newToken() = OkHttpClient().newCall(Request.Builder().url("$apiUrl/test-token").build())
+        .execute().use { it.body.string() }
 
     private suspend fun stockBothPhones(): Pair<String, String> {
         val pantry = alice.repository.addLocation("Pantry")

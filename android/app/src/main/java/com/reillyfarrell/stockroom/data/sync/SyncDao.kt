@@ -1,5 +1,6 @@
 package com.reillyfarrell.stockroom.data.sync
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -8,15 +9,26 @@ import androidx.room.Upsert
 import com.reillyfarrell.stockroom.data.ItemEntity
 import com.reillyfarrell.stockroom.data.LocationEntity
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
-/** The table's only row. It has the cursor to send with the next sync. */
+/** The table's only row. It's missing until the first sync finishes. */
 @Entity(tableName = "sync_progress")
-data class SyncProgress(@PrimaryKey val id: Int = 0, val cursor: Long)
+data class SyncProgress(
+    @PrimaryKey val id: Int = 0,
+    /** Whose data is on this phone. */
+    @ColumnInfo(name = "account_id") val accountId: String,
+    /** To send with the next sync. */
+    val cursor: Long,
+    @ColumnInfo(name = "synced_at") val syncedAt: Instant,
+)
 
 @Dao
 interface SyncDao {
-    @Query("SELECT cursor FROM sync_progress")
-    suspend fun cursor(): Long?
+    @Query("SELECT * FROM sync_progress")
+    suspend fun progress(): SyncProgress?
+
+    @Query("SELECT * FROM sync_progress")
+    fun observeProgress(): Flow<SyncProgress?>
 
     @Upsert
     suspend fun saveProgress(progress: SyncProgress)
