@@ -198,6 +198,7 @@
     <string name="meal_protein">%,d g protein</string>
     <string name="meal_carbs">%,d g carbs</string>
     <string name="meal_fat">%,d g fat</string>
+    <string name="meal_fiber">%,d g fiber</string>
     <plurals name="meals_uncounted">
         <item quantity="one">%d meal has no calories yet, so it isn\'t counted.</item>
         <item quantity="other">%d meals have no calories yet, so they aren\'t counted.</item>
@@ -213,6 +214,7 @@
     <string name="meal_protein_label">Protein</string>
     <string name="meal_carbs_label">Carbs</string>
     <string name="meal_fat_label">Fat</string>
+    <string name="meal_fiber_label">Fiber</string>
     <string name="meal_photo">Photo of the meal</string>
     <string name="meal_take_photo">Take a photo</string>
     <string name="meal_retake_photo">Retake photo</string>

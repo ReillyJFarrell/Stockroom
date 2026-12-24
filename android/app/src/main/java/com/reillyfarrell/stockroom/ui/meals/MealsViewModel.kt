@@ -21,7 +21,7 @@ data class MealsState(val today: LocalDate, val day: LocalDate, val meals: List<
     val calories: Int get() = meals.sumOf { it.calories ?: 0 }
 
     /** Each is null if no meal says how much it has. */
-    val macros: Macros get() = Macros(total { it.protein }, total { it.carbs }, total { it.fat })
+    val macros: Macros get() = Macros(total { it.protein }, total { it.carbs }, total { it.fat }, total { it.fiber })
 
     private fun total(of: (Macros) -> Int?): Int? = meals.mapNotNull { of(it.macros) }.takeIf { it.isNotEmpty() }?.sum()
 

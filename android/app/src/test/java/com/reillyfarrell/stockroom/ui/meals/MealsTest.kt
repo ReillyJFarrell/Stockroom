@@ -32,12 +32,12 @@ class MealsViewModelTest {
     @Test
     fun `adds up each day on its own`() = runBlocking {
         val meals = rule.database.mealDao()
-        listOf(meal("Eggs", 200, Macros(12, 1)), meal("Toast", 150, Macros(4, 28)), meal("Snack", null), meal("Old", 900, day = TODAY.minusDays(1)))
+        listOf(meal("Eggs", 200, Macros(12, 1, fiber = 2)), meal("Toast", 150, Macros(4, 28, fiber = 3)), meal("Snack", null), meal("Old", 900, day = TODAY.minusDays(1)))
             .forEach { meals.save(it) }
         val viewModel = MealsViewModel(meals, TEST_CLOCK)
 
         val today = viewModel.state.await()
-        assertEquals(listOf(TODAY, 350, Macros(16, 29, null), 1), listOf(today.day, today.calories, today.macros, today.uncounted))
+        assertEquals(listOf(TODAY, 350, Macros(16, 29, null, 5), 1), listOf(today.day, today.calories, today.macros, today.uncounted))
 
         viewModel.show(TODAY.minusDays(1))
         val yesterday = viewModel.state.await { it.day != TODAY }
@@ -71,6 +71,7 @@ class MealScreensTest {
             onProtein = {},
             onCarbs = {},
             onFat = {},
+            onFiber = {},
             onSave = { taps += "save" },
             onDelete = { taps += "delete" },
         )
@@ -78,9 +79,9 @@ class MealScreensTest {
 
     @Test
     fun `lists a day's meals and their total`() {
-        show(MealsState(TODAY, TODAY, listOf(meal("Eggs", 1200, Macros(12, fat = 9)), meal("Snack", null))))
+        show(MealsState(TODAY, TODAY, listOf(meal("Eggs", 1200, Macros(12, fat = 9, fiber = 3)), meal("Snack", null))))
         compose.onNodeWithText("1,200 calories").assertExists()
-        compose.onNodeWithText("1,200 calories · 12 g protein · 9 g fat").assertExists()
+        compose.onNodeWithText("1,200 calories · 12 g protein · 9 g fat · 3 g fiber").assertExists()
         compose.onNodeWithText("No calories yet").assertExists()
         compose.onNodeWithText("1 meal has no calories yet, so it isn't counted.").assertExists()
 

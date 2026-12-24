@@ -157,6 +157,7 @@ private fun macroTexts(macros: Macros): List<String> = listOfNotNull(
     macros.protein?.let { stringResource(R.string.meal_protein, it) },
     macros.carbs?.let { stringResource(R.string.meal_carbs, it) },
     macros.fat?.let { stringResource(R.string.meal_fat, it) },
+    macros.fiber?.let { stringResource(R.string.meal_fiber, it) },
 )
 
 /** Shows nothing if the picture is damaged. */

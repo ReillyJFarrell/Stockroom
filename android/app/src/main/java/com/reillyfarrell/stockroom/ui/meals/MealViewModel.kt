@@ -35,6 +35,7 @@ private const val CALORIES = "typed_calories"
 private const val PROTEIN = "typed_protein"
 private const val CARBS = "typed_carbs"
 private const val FAT = "typed_fat"
+private const val FIBER = "typed_fiber"
 
 /** Numbers are kept as typed, so a field can be empty while it's being edited. */
 data class MealState(
@@ -48,6 +49,7 @@ data class MealState(
     val protein: String = "",
     val carbs: String = "",
     val fat: String = "",
+    val fiber: String = "",
     val photo: ByteArray? = null,
     /** A new photo is being shrunk. */
     val readingPhoto: Boolean = false,
@@ -94,6 +96,7 @@ class MealViewModel @Inject constructor(
                 protein = savedState[PROTEIN] ?: meal?.macros?.protein?.toString().orEmpty(),
                 carbs = savedState[CARBS] ?: meal?.macros?.carbs?.toString().orEmpty(),
                 fat = savedState[FAT] ?: meal?.macros?.fat?.toString().orEmpty(),
+                fiber = savedState[FIBER] ?: meal?.macros?.fiber?.toString().orEmpty(),
                 photo = meal?.photo,
                 done = route.id != null && meal == null,
             )
@@ -128,6 +131,12 @@ class MealViewModel @Inject constructor(
         val fat = digitsIn(text)
         savedState[FAT] = fat
         _state.update { it.copy(fat = fat) }
+    }
+
+    fun setFiber(text: String) {
+        val fiber = digitsIn(text)
+        savedState[FIBER] = fiber
+        _state.update { it.copy(fiber = fiber) }
     }
 
     private fun digitsIn(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
@@ -173,7 +182,12 @@ class MealViewModel @Inject constructor(
                     addedAt = saved?.addedAt ?: clock.instant(),
                     name = state.name.trim(),
                     calories = state.calories.toIntOrNull(),
-                    macros = Macros(state.protein.toIntOrNull(), state.carbs.toIntOrNull(), state.fat.toIntOrNull()),
+                    macros = Macros(
+                        protein = state.protein.toIntOrNull(),
+                        carbs = state.carbs.toIntOrNull(),
+                        fat = state.fat.toIntOrNull(),
+                        fiber = state.fiber.toIntOrNull(),
+                    ),
                     photo = state.photo,
                 ),
             )

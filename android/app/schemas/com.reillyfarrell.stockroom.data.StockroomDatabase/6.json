@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "82ce9a3a4b65e48689cf4cb8b9d5c249",
+    "identityHash": "7a1f42300b81c8dc4a4e9713f553d521",
     "entities": [
       {
         "tableName": "locations",
@@ -292,7 +292,7 @@
       },
       {
         "tableName": "meals",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `day` TEXT NOT NULL, `added_at` INTEGER NOT NULL, `name` TEXT NOT NULL, `calories` INTEGER, `photo` BLOB, `protein` INTEGER, `carbs` INTEGER, `fat` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `day` TEXT NOT NULL, `added_at` INTEGER NOT NULL, `name` TEXT NOT NULL, `calories` INTEGER, `photo` BLOB, `protein` INTEGER, `carbs` INTEGER, `fat` INTEGER, `fiber` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -342,6 +342,11 @@
             "fieldPath": "macros.fat",
             "columnName": "fat",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "macros.fiber",
+            "columnName": "fiber",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -365,7 +370,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '82ce9a3a4b65e48689cf4cb8b9d5c249')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7a1f42300b81c8dc4a4e9713f553d521')"
     ]
   }
 }

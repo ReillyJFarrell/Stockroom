@@ -62,6 +62,7 @@ fun MealScreen(onDone: () -> Unit, viewModel: MealViewModel = hiltViewModel()) {
         onProtein = viewModel::setProtein,
         onCarbs = viewModel::setCarbs,
         onFat = viewModel::setFat,
+        onFiber = viewModel::setFiber,
         onSave = viewModel::save,
         onDelete = viewModel::delete,
     )
@@ -79,6 +80,7 @@ fun MealContent(
     onProtein: (String) -> Unit,
     onCarbs: (String) -> Unit,
     onFat: (String) -> Unit,
+    onFiber: (String) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -126,7 +128,10 @@ fun MealContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MacroField(state.protein, onProtein, R.string.meal_protein_label, Modifier.weight(1f))
                     MacroField(state.carbs, onCarbs, R.string.meal_carbs_label, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MacroField(state.fat, onFat, R.string.meal_fat_label, Modifier.weight(1f))
+                    MacroField(state.fiber, onFiber, R.string.meal_fiber_label, Modifier.weight(1f))
                 }
             }
             Button(onClick = onSave, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {

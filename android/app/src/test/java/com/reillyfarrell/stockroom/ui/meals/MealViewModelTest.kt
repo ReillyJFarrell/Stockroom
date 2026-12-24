@@ -66,11 +66,12 @@ class MealViewModelTest {
         viewModel.setProtein("22")
         viewModel.setCarbs("80")
         viewModel.setFat("15")
+        viewModel.setFiber("6")
         repeat(2) { viewModel.save() }
         viewModel.state.await { it.done }
 
         val meal = on(yesterday).single()
-        assertEquals(listOf("Pasta", 650, Macros(22, 80, 15)), listOf(meal.name, meal.calories, meal.macros))
+        assertEquals(listOf("Pasta", 650, Macros(22, 80, 15, 6)), listOf(meal.name, meal.calories, meal.macros))
         assertTrue(on(TODAY).isEmpty())
     }
 
@@ -113,7 +114,7 @@ class MealViewModelTest {
     fun `editing changes the same meal and keeps its place`() = runBlocking {
         val added = TEST_CLOCK.instant().minusSeconds(60)
         val day = TODAY.minusDays(3)
-        meals.save(Meal("m", day, added, "Soup", null, Macros(10, 20, 5), byteArrayOf(1, 2)))
+        meals.save(Meal("m", day, added, "Soup", null, Macros(10, 20, 5, 3), byteArrayOf(1, 2)))
         val viewModel = open("m")
         assertEquals("Soup", viewModel.state.value.name)
         viewModel.setCalories("300")
@@ -121,7 +122,7 @@ class MealViewModelTest {
         viewModel.state.await { it.done }
 
         val meal = on(day).single()
-        assertEquals(listOf("m", added, 300, Macros(10, 20, 5)), listOf(meal.id, meal.addedAt, meal.calories, meal.macros))
+        assertEquals(listOf("m", added, 300, Macros(10, 20, 5, 3)), listOf(meal.id, meal.addedAt, meal.calories, meal.macros))
         assertArrayEquals(byteArrayOf(1, 2), meal.photo)
     }
 

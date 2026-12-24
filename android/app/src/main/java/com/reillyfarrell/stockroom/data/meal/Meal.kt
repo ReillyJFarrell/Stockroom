@@ -13,7 +13,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /** In grams. Each is null until the person fills it in. */
-data class Macros(val protein: Int? = null, val carbs: Int? = null, val fat: Int? = null)
+data class Macros(val protein: Int? = null, val carbs: Int? = null, val fat: Int? = null, val fiber: Int? = null)
 
 /** Something that was eaten. It stays on this phone. */
 @Entity(tableName = "meals", indices = [Index("day")])
