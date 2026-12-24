@@ -12,12 +12,12 @@ import com.reillyfarrell.stockroom.TODAY
 import com.reillyfarrell.stockroom.await
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.document.CameraPhoto
 import com.reillyfarrell.stockroom.data.document.OpenDocument
 import com.reillyfarrell.stockroom.data.document.PagePart
 import com.reillyfarrell.stockroom.data.document.PrintedDocument
 import com.reillyfarrell.stockroom.data.document.PrintedLine
 import com.reillyfarrell.stockroom.data.receipt.PrintedReceiptParser
-import com.reillyfarrell.stockroom.data.receipt.ReceiptPhoto
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -155,7 +155,7 @@ class ReceiptViewModelTest {
         assertTrue(viewModel.state.value.items.size == 1)
     }
 
-    private class FakePhoto : ReceiptPhoto {
+    private class FakePhoto : CameraPhoto {
         var exists = false
         override val uri = "content://photos/photo.jpg".toUri()
         override fun prepare() = uri.also { exists = true }

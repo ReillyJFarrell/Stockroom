@@ -38,6 +38,9 @@ barcodes and receipts, works offline, and can sign in and sync. Next is putting 
 - **Receipts.** Take a photo of a receipt, or upload a picture or PDF, to add everything on it
   at once. You check the names, amounts and places before anything is saved. Receipts are
   read on the phone, and the photo is deleted afterwards.
+- **Meals.** Record what you eat each day, with calories and protein that you type in and a photo
+  if you like. Meals without one get a simple drawing that matches the name. They stay on the phone
+  and aren't synced.
 - **Expiry estimates.** New food gets a suggested expiry date, counted from the day
   it's added. The app works out what the food is from its name or Open Food Facts
   categories, and how it's stored from the name of its location. The times are based

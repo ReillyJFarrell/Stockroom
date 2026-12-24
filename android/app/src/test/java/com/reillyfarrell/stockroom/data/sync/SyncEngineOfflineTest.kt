@@ -3,10 +3,12 @@ package com.reillyfarrell.stockroom.data.sync
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.reillyfarrell.stockroom.StockroomRule
 import com.reillyfarrell.stockroom.TEST_CLOCK
+import com.reillyfarrell.stockroom.TODAY
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.MyFood
+import com.reillyfarrell.stockroom.data.meal.Meal
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import com.reillyfarrell.stockroom.data.recipe.RoomRecipeRepository
 import java.io.IOException
@@ -77,14 +79,14 @@ class SyncEngineOfflineTest {
     }
 
     @Test
-    fun `clearing removes recipes and added foods too`() = runBlocking {
+    fun `clearing removes recipes, meals and added foods too`() = runBlocking {
         stockEverything()
         engine.clear()
         assertNothingLeft()
     }
 
     @Test
-    fun `someone else signing in doesn't see the last person's recipes or foods`() = runBlocking {
+    fun `someone else signing in doesn't see the last person's recipes, meals or foods`() = runBlocking {
         answer(1)
         sync("first")
         stockEverything()
@@ -157,6 +159,7 @@ class SyncEngineOfflineTest {
         repository.addItem(ItemDetails(repository.addLocation("Pantry"), "Rice"))
         repository.saveMyFood(MyFood("Bigos", Makeup(sealed = true)))
         recipes.add(listOf(RecipeDraft("Soup", listOf("onion"), "")))
+        rule.database.mealDao().save(Meal("m", TODAY, TEST_CLOCK.instant(), "Soup", 300, null, byteArrayOf(1)))
     }
 
     private suspend fun assertNothingLeft() {
@@ -164,5 +167,6 @@ class SyncEngineOfflineTest {
         assertTrue(repository.inStock.first().isEmpty())
         assertTrue(repository.myFoods().isEmpty())
         assertTrue(recipes.recipes.first().isEmpty())
+        assertTrue(rule.database.mealDao().observeDay(TODAY).first().isEmpty())
     }
 }

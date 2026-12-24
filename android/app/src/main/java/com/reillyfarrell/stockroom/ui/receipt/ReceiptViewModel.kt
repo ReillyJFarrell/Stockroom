@@ -10,6 +10,7 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.LocationWithCount
 import com.reillyfarrell.stockroom.data.StockroomRepository
+import com.reillyfarrell.stockroom.data.document.CameraPhoto
 import com.reillyfarrell.stockroom.data.document.DocumentReader
 import com.reillyfarrell.stockroom.data.document.PagePart
 import com.reillyfarrell.stockroom.data.food.Foods
@@ -18,7 +19,6 @@ import com.reillyfarrell.stockroom.data.food.MyFood
 import com.reillyfarrell.stockroom.data.food.Storage
 import com.reillyfarrell.stockroom.data.receipt.PrintedReceiptParser
 import com.reillyfarrell.stockroom.data.receipt.ReceiptLine
-import com.reillyfarrell.stockroom.data.receipt.ReceiptPhoto
 import com.reillyfarrell.stockroom.ui.ReceiptRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -72,7 +72,7 @@ class ReceiptViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val reader: DocumentReader,
     private val parser: PrintedReceiptParser,
-    private val photo: ReceiptPhoto,
+    private val photo: CameraPhoto,
     private val repository: StockroomRepository,
     private val clock: Clock,
 ) : ViewModel() {

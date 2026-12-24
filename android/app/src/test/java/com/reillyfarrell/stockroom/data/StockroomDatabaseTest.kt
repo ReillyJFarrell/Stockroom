@@ -40,6 +40,7 @@ class StockroomDatabaseTest {
                 assertEquals("Version $version", "Pantry", repository.locations.first().single().name)
                 assertEquals("Version $version", LocalDate.of(2027, 1, 5), repository.item("i")?.expiresOn)
                 assertEquals(0, database.recipeDao().observeAll().first().size)
+                assertEquals(0, database.mealDao().observeDay(LocalDate.of(2027, 1, 5)).first().size)
             } finally {
                 database.close()
             }
