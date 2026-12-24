@@ -30,6 +30,8 @@ import com.reillyfarrell.stockroom.ui.home.HomeScreen
 import com.reillyfarrell.stockroom.ui.item.ItemScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationScreen
 import com.reillyfarrell.stockroom.ui.locations.LocationsScreen
+import com.reillyfarrell.stockroom.ui.meals.MealScreen
+import com.reillyfarrell.stockroom.ui.meals.MealsScreen
 import com.reillyfarrell.stockroom.ui.receipt.ReceiptScreen
 import com.reillyfarrell.stockroom.ui.recipes.HighlightScreen
 import com.reillyfarrell.stockroom.ui.recipes.RecipeScreen
@@ -54,6 +56,13 @@ data object RecipesRoute
 
 @Serializable
 data class RecipeRoute(val id: String)
+
+@Serializable
+data object MealsRoute
+
+/** Without an id, the screen adds a new meal to [day], written as YYYY-MM-DD. */
+@Serializable
+data class MealRoute(val id: String? = null, val day: String? = null)
 
 /** What can be cooked with what's at home. */
 @Serializable
@@ -95,7 +104,8 @@ fun StockroomNavigation() {
     val onHome = destination?.hasRoute<HomeRoute>() == true
     val onLocations = destination?.hasRoute<LocationsRoute>() == true
     val onRecipes = destination?.hasRoute<RecipesRoute>() == true
-    val showTabs = onHome || onLocations || onRecipes
+    val onMeals = destination?.hasRoute<MealsRoute>() == true
+    val showTabs = onHome || onLocations || onRecipes || onMeals
 
     Column(Modifier.fillMaxSize()) {
         NavHost(
@@ -129,6 +139,13 @@ fun StockroomNavigation() {
                     onCook = { navController.navigate(CookListRoute) },
                 )
             }
+            composable<MealsRoute> {
+                MealsScreen(
+                    onAddMeal = { navController.navigate(MealRoute(day = it.toString())) },
+                    onOpenMeal = { navController.navigate(MealRoute(id = it)) },
+                )
+            }
+            composable<MealRoute> { MealScreen(onDone = { navController.popBackStack() }) }
             composable<HighlightRoute> { HighlightScreen(onBack = { navController.popBackStack() }) }
             composable<RecipeRoute> { entry ->
                 RecipeScreen(
@@ -192,6 +209,12 @@ fun StockroomNavigation() {
                     onClick = { navController.openTab(RecipesRoute) },
                     icon = { Icon(painterResource(R.drawable.ic_recipes), contentDescription = null) },
                     label = { Text(stringResource(R.string.recipes)) },
+                )
+                NavigationBarItem(
+                    selected = onMeals,
+                    onClick = { navController.openTab(MealsRoute) },
+                    icon = { Icon(painterResource(R.drawable.ic_meals), contentDescription = null) },
+                    label = { Text(stringResource(R.string.meals)) },
                 )
             }
         }

@@ -1,12 +1,5 @@
 package com.reillyfarrell.stockroom.ui.receipt
 
-import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,7 +41,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
@@ -58,14 +49,7 @@ import com.reillyfarrell.stockroom.ui.common.BackTopBar
 import com.reillyfarrell.stockroom.ui.common.LocationField
 import com.reillyfarrell.stockroom.ui.common.QuantityStepper
 import com.reillyfarrell.stockroom.ui.common.expiryText
-
-/** Lets the camera app save to the address it's given, and nowhere else. */
-private class TakePhoto : ActivityResultContracts.TakePicture() {
-    override fun createIntent(context: Context, input: Uri): Intent = super.createIntent(context, input).apply {
-        clipData = ClipData.newRawUri(null, input)
-        addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-}
+import com.reillyfarrell.stockroom.ui.common.rememberCamera
 
 @Composable
 fun ReceiptScreen(
@@ -76,28 +60,13 @@ fun ReceiptScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.addedTo) { state.addedTo?.let(onAdded) }
 
-    val context = LocalContext.current
-    val camera = rememberLauncherForActivityResult(remember { TakePhoto() }, viewModel::onPhoto)
-    val openCamera = {
-        try {
-            camera.launch(viewModel.preparePhoto())
-        } catch (_: ActivityNotFoundException) {
-            viewModel.onCameraProblem(R.string.receipt_no_camera)
-        }
-    }
-    // Android only asks for this because scanning barcodes needs it too.
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        if (allowed) openCamera() else viewModel.onCameraProblem(R.string.receipt_needs_camera)
-    }
+    val openCamera = rememberCamera(viewModel::preparePhoto, viewModel::onPhoto, viewModel::onCameraProblem)
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { viewModel.read(it) }
 
     ReceiptContent(
         state = state,
         onBack = onBack,
-        onTakePhoto = {
-            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
-            if (allowed == PackageManager.PERMISSION_GRANTED) openCamera() else permission.launch(Manifest.permission.CAMERA)
-        },
+        onTakePhoto = openCamera,
         onUpload = { files.launch(arrayOf("image/*", "application/pdf")) },
         onSetLocation = viewModel::setLocation,
         onChange = viewModel::change,

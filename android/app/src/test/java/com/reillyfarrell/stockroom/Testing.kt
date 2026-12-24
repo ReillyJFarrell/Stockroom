@@ -43,7 +43,8 @@ class StockroomRule : ExternalResource() {
     }
 
     override fun after() {
-        database.close()
+        // The database is left open, because a view model can still be reading from it. Closing it
+        // then makes a later test fail. It's only in memory, so it goes away by itself.
         Dispatchers.resetMain()
     }
 }

@@ -2,6 +2,7 @@ package com.reillyfarrell.stockroom.data
 
 import android.content.Context
 import androidx.room.Room
+import com.reillyfarrell.stockroom.data.meal.MealDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +23,9 @@ object DataModule {
 
     @Provides
     fun dao(database: StockroomDatabase): StockroomDao = database.dao()
+
+    @Provides
+    fun mealDao(database: StockroomDatabase): MealDao = database.mealDao()
 
     @Provides
     @Singleton

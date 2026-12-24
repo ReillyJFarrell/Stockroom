@@ -117,8 +117,8 @@
     <string name="receipt_reading">Reading the receipt…</string>
     <string name="receipt_nothing_found">No items were found. Make sure the names and prices are sharp and in view, then try again.</string>
     <string name="receipt_cant_open">That file couldn\'t be opened. It may be damaged or have a password.</string>
-    <string name="receipt_needs_camera">Stockroom isn\'t allowed to use the camera. You can change that in the phone\'s settings, or upload a picture instead.</string>
-    <string name="receipt_no_camera">No camera app is available. You can upload a picture instead.</string>
+    <string name="camera_not_allowed">Stockroom isn\'t allowed to use the camera. You can change that in the phone\'s settings, or upload a picture instead.</string>
+    <string name="camera_none">No camera app is available. You can upload a picture instead.</string>
     <string name="receipt_check">Check the items</string>
     <string name="receipt_check_hint">Correct any names that were misread, and uncheck what you don\'t want to add. Expiry dates are estimates that you can change later.</string>
     <string name="receipt_location">Put them in</string>
@@ -184,6 +184,44 @@
     <string name="recipe_similar">Possible swap: %s</string>
     <string name="recipe_assumed">Most kitchens have this</string>
     <string name="recipe_not_in_stock">Not in stock</string>
+
+    <string name="meals">Meals</string>
+    <string name="meals_empty">Nothing recorded for this day.</string>
+    <string name="meals_previous_day">Previous day</string>
+    <string name="meals_next_day">Next day</string>
+    <string name="meals_today">Today</string>
+    <string name="meals_yesterday">Yesterday</string>
+    <plurals name="meal_calories">
+        <item quantity="one">%,d calorie</item>
+        <item quantity="other">%,d calories</item>
+    </plurals>
+    <string name="meal_protein">%,d g protein</string>
+    <string name="meal_carbs">%,d g carbs</string>
+    <string name="meal_fat">%,d g fat</string>
+    <string name="meal_fiber">%,d g fiber</string>
+    <plurals name="meals_uncounted">
+        <item quantity="one">%d meal has no calories yet, so it isn\'t counted.</item>
+        <item quantity="other">%d meals have no calories yet, so they aren\'t counted.</item>
+    </plurals>
+    <string name="meal_no_calories">No calories yet</string>
+    <string name="meal_unnamed">Meal</string>
+    <string name="meal_add">Add meal</string>
+    <string name="meal_edit">Edit meal</string>
+    <string name="meal_name">What did you eat?</string>
+    <string name="meal_calories_label">Calories</string>
+    <string name="meal_calories_hint">You can leave this empty and add it later</string>
+    <string name="meal_macros">Grams of each (optional)</string>
+    <string name="meal_protein_label">Protein</string>
+    <string name="meal_carbs_label">Carbs</string>
+    <string name="meal_fat_label">Fat</string>
+    <string name="meal_fiber_label">Fiber</string>
+    <string name="meal_photo">Photo of the meal</string>
+    <string name="meal_take_photo">Take a photo</string>
+    <string name="meal_retake_photo">Retake photo</string>
+    <string name="meal_upload">Upload a picture</string>
+    <string name="meal_remove_photo">Remove photo</string>
+    <string name="meal_cant_open">That picture couldn\'t be opened. Try another one.</string>
+    <string name="meal_privacy">Meals and their photos stay on your phone.</string>
 
     <string name="cook_title">What can I cook?</string>
     <string name="cook_ready">You can make these now</string>
@@ -296,7 +334,7 @@
     <string name="last_synced">Last synced %s</string>
     <string name="sync_now">Sync now</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes, foods you added and how full things are will be deleted.</string>
+    <string name="sign_out_hint">Signing out removes your things from this phone. Items and locations stay in your account, but recipes, meals, foods you added and how full things are will be deleted.</string>
     <string name="sign_out_lose_title">Some changes aren\'t backed up</string>
     <plurals name="sign_out_lose_body">
         <item quantity="one">%d change couldn\'t be sent. Signing out now deletes it for good.</item>

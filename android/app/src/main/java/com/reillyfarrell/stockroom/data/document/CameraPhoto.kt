@@ -1,4 +1,4 @@
-package com.reillyfarrell.stockroom.data.receipt
+package com.reillyfarrell.stockroom.data.document
 
 import android.content.Context
 import android.net.Uri
@@ -7,8 +7,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 
-/** A photo of a receipt, kept only until it has been read. */
-interface ReceiptPhoto {
+/** A photo from the camera app, kept only until it has been read. */
+interface CameraPhoto {
     val uri: Uri
 
     /** Makes room for a new photo, and says where the camera app should put it. */
@@ -21,11 +21,11 @@ interface ReceiptPhoto {
  * It's always in the same place, so the photo can still be found if Android
  * closed Stockroom while the camera was open.
  */
-class CachedReceiptPhoto @Inject constructor(
+class CachedCameraPhoto @Inject constructor(
     @param:ApplicationContext private val context: Context,
-) : ReceiptPhoto {
-    // Must match receipt_paths.xml.
-    private val file = File(context.cacheDir, "receipts/photo.jpg")
+) : CameraPhoto {
+    // Must match photo_paths.xml.
+    private val file = File(context.cacheDir, "camera/photo.jpg")
 
     override val uri: Uri get() = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
 

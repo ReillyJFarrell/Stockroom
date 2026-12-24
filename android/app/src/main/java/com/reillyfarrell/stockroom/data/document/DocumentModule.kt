@@ -10,4 +10,7 @@ import dagger.hilt.components.SingletonComponent
 interface DocumentModule {
     @Binds
     fun reader(reader: FileReader): DocumentReader
+
+    @Binds
+    fun photo(photo: CachedCameraPhoto): CameraPhoto
 }
