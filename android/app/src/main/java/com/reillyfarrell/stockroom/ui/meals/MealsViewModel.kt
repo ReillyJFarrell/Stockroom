@@ -2,6 +2,7 @@ package com.reillyfarrell.stockroom.ui.meals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.reillyfarrell.stockroom.data.meal.Macros
 import com.reillyfarrell.stockroom.data.meal.Meal
 import com.reillyfarrell.stockroom.data.meal.MealDao
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,8 +20,10 @@ import kotlinx.coroutines.flow.stateIn
 data class MealsState(val today: LocalDate, val day: LocalDate, val meals: List<Meal>) {
     val calories: Int get() = meals.sumOf { it.calories ?: 0 }
 
-    /** Null if no meal says how much it has. */
-    val protein: Int? get() = meals.mapNotNull { it.protein }.takeIf { it.isNotEmpty() }?.sum()
+    /** Each is null if no meal says how much it has. */
+    val macros: Macros get() = Macros(total { it.protein }, total { it.carbs }, total { it.fat })
+
+    private fun total(of: (Macros) -> Int?): Int? = meals.mapNotNull { of(it.macros) }.takeIf { it.isNotEmpty() }?.sum()
 
     /** How many meals the calories leave out. */
     val uncounted: Int get() = meals.count { it.calories == null }

@@ -10,6 +10,7 @@ import com.reillyfarrell.stockroom.R
 import com.reillyfarrell.stockroom.data.document.CameraPhoto
 import com.reillyfarrell.stockroom.data.document.DocumentReader
 import com.reillyfarrell.stockroom.data.document.PagePart
+import com.reillyfarrell.stockroom.data.meal.Macros
 import com.reillyfarrell.stockroom.data.meal.Meal
 import com.reillyfarrell.stockroom.data.meal.MealDao
 import com.reillyfarrell.stockroom.data.meal.toMealPhoto
@@ -32,6 +33,8 @@ private const val MAX_DIGITS = 5
 private const val NAME = "typed_name"
 private const val CALORIES = "typed_calories"
 private const val PROTEIN = "typed_protein"
+private const val CARBS = "typed_carbs"
+private const val FAT = "typed_fat"
 
 /** Numbers are kept as typed, so a field can be empty while it's being edited. */
 data class MealState(
@@ -43,6 +46,8 @@ data class MealState(
     val name: String = "",
     val calories: String = "",
     val protein: String = "",
+    val carbs: String = "",
+    val fat: String = "",
     val photo: ByteArray? = null,
     /** A new photo is being shrunk. */
     val readingPhoto: Boolean = false,
@@ -86,7 +91,9 @@ class MealViewModel @Inject constructor(
                 day = meal?.day ?: it.day,
                 name = savedState[NAME] ?: meal?.name.orEmpty(),
                 calories = savedState[CALORIES] ?: meal?.calories?.toString().orEmpty(),
-                protein = savedState[PROTEIN] ?: meal?.protein?.toString().orEmpty(),
+                protein = savedState[PROTEIN] ?: meal?.macros?.protein?.toString().orEmpty(),
+                carbs = savedState[CARBS] ?: meal?.macros?.carbs?.toString().orEmpty(),
+                fat = savedState[FAT] ?: meal?.macros?.fat?.toString().orEmpty(),
                 photo = meal?.photo,
                 done = route.id != null && meal == null,
             )
@@ -109,6 +116,18 @@ class MealViewModel @Inject constructor(
         val protein = digitsIn(text)
         savedState[PROTEIN] = protein
         _state.update { it.copy(protein = protein) }
+    }
+
+    fun setCarbs(text: String) {
+        val carbs = digitsIn(text)
+        savedState[CARBS] = carbs
+        _state.update { it.copy(carbs = carbs) }
+    }
+
+    fun setFat(text: String) {
+        val fat = digitsIn(text)
+        savedState[FAT] = fat
+        _state.update { it.copy(fat = fat) }
     }
 
     private fun digitsIn(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
@@ -154,7 +173,7 @@ class MealViewModel @Inject constructor(
                     addedAt = saved?.addedAt ?: clock.instant(),
                     name = state.name.trim(),
                     calories = state.calories.toIntOrNull(),
-                    protein = state.protein.toIntOrNull(),
+                    macros = Macros(state.protein.toIntOrNull(), state.carbs.toIntOrNull(), state.fat.toIntOrNull()),
                     photo = state.photo,
                 ),
             )

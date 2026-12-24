@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reillyfarrell.stockroom.R
+import com.reillyfarrell.stockroom.data.meal.Macros
 import com.reillyfarrell.stockroom.data.meal.Meal
 import com.reillyfarrell.stockroom.ui.common.AddButton
 import com.reillyfarrell.stockroom.ui.common.formatDate
@@ -124,9 +125,8 @@ private fun Total(state: MealsState) = Card(
             pluralStringResource(R.plurals.meal_calories, state.calories, state.calories),
             style = MaterialTheme.typography.headlineMedium,
         )
-        state.protein?.let {
-            Text(stringResource(R.string.meal_protein, it), style = MaterialTheme.typography.titleMedium)
-        }
+        val macros = macroTexts(state.macros)
+        if (macros.isNotEmpty()) Text(macros.joinToString(" · "), style = MaterialTheme.typography.titleMedium)
         if (state.uncounted > 0) {
             Text(
                 pluralStringResource(R.plurals.meals_uncounted, state.uncounted, state.uncounted),
@@ -147,10 +147,17 @@ private fun MealRow(meal: Meal, onOpenMeal: (String) -> Unit) = ListItem(
     supportingContent = {
         val calories = meal.calories?.let { pluralStringResource(R.plurals.meal_calories, it, it) }
             ?: stringResource(R.string.meal_no_calories)
-        val protein = meal.protein?.let { stringResource(R.string.meal_protein, it) }
-        Text(listOfNotNull(calories, protein).joinToString(" · "))
+        Text((listOf(calories) + macroTexts(meal.macros)).joinToString(" · "))
     },
 ) { Text(meal.name.ifEmpty { stringResource(R.string.meal_unnamed) }) }
+
+/** Leaves out what isn't known. */
+@Composable
+private fun macroTexts(macros: Macros): List<String> = listOfNotNull(
+    macros.protein?.let { stringResource(R.string.meal_protein, it) },
+    macros.carbs?.let { stringResource(R.string.meal_carbs, it) },
+    macros.fat?.let { stringResource(R.string.meal_fat, it) },
+)
 
 /** Shows nothing if the picture is damaged. */
 @Composable

@@ -14,6 +14,7 @@ import com.reillyfarrell.stockroom.await
 import com.reillyfarrell.stockroom.data.document.CameraPhoto
 import com.reillyfarrell.stockroom.data.document.OpenDocument
 import com.reillyfarrell.stockroom.data.document.PagePart
+import com.reillyfarrell.stockroom.data.meal.Macros
 import com.reillyfarrell.stockroom.data.meal.Meal
 import java.io.IOException
 import java.time.LocalDate
@@ -63,11 +64,13 @@ class MealViewModelTest {
         viewModel.setName(" Pasta ")
         viewModel.setCalories("6a5.0")
         viewModel.setProtein("22")
+        viewModel.setCarbs("80")
+        viewModel.setFat("15")
         repeat(2) { viewModel.save() }
         viewModel.state.await { it.done }
 
         val meal = on(yesterday).single()
-        assertEquals(listOf("Pasta", 650, 22), listOf(meal.name, meal.calories, meal.protein))
+        assertEquals(listOf("Pasta", 650, Macros(22, 80, 15)), listOf(meal.name, meal.calories, meal.macros))
         assertTrue(on(TODAY).isEmpty())
     }
 
@@ -110,7 +113,7 @@ class MealViewModelTest {
     fun `editing changes the same meal and keeps its place`() = runBlocking {
         val added = TEST_CLOCK.instant().minusSeconds(60)
         val day = TODAY.minusDays(3)
-        meals.save(Meal("m", day, added, "Soup", null, null, byteArrayOf(1, 2)))
+        meals.save(Meal("m", day, added, "Soup", null, Macros(10, 20, 5), byteArrayOf(1, 2)))
         val viewModel = open("m")
         assertEquals("Soup", viewModel.state.value.name)
         viewModel.setCalories("300")
@@ -118,13 +121,13 @@ class MealViewModelTest {
         viewModel.state.await { it.done }
 
         val meal = on(day).single()
-        assertEquals(listOf("m", added, 300), listOf(meal.id, meal.addedAt, meal.calories))
+        assertEquals(listOf("m", added, 300, Macros(10, 20, 5)), listOf(meal.id, meal.addedAt, meal.calories, meal.macros))
         assertArrayEquals(byteArrayOf(1, 2), meal.photo)
     }
 
     @Test
     fun `deletes a meal, and closes if it's already gone`() = runBlocking {
-        meals.save(Meal("m", TODAY, TEST_CLOCK.instant(), "Soup", 300, 10, null))
+        meals.save(Meal("m", TODAY, TEST_CLOCK.instant(), "Soup", 300, Macros(), null))
         val viewModel = open("m")
         viewModel.delete()
         viewModel.state.await { it.done }
@@ -138,9 +141,10 @@ class MealViewModelTest {
         open(savedState = savedState).apply {
             setName("Curry")
             setCalories("700")
+            setFat("30")
         }
         val reopened = open(savedState = savedState).state.value
-        assertEquals("Curry" to "700", reopened.name to reopened.calories)
+        assertEquals(listOf("Curry", "700", "30"), listOf(reopened.name, reopened.calories, reopened.fat))
     }
 
     private class FakeCamera : CameraPhoto {

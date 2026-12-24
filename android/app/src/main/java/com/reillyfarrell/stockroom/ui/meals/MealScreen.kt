@@ -3,6 +3,7 @@ package com.reillyfarrell.stockroom.ui.meals
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +60,8 @@ fun MealScreen(onDone: () -> Unit, viewModel: MealViewModel = hiltViewModel()) {
         onName = viewModel::setName,
         onCalories = viewModel::setCalories,
         onProtein = viewModel::setProtein,
+        onCarbs = viewModel::setCarbs,
+        onFat = viewModel::setFat,
         onSave = viewModel::save,
         onDelete = viewModel::delete,
     )
@@ -74,6 +77,8 @@ fun MealContent(
     onName: (String) -> Unit,
     onCalories: (String) -> Unit,
     onProtein: (String) -> Unit,
+    onCarbs: (String) -> Unit,
+    onFat: (String) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -112,14 +117,18 @@ fun MealContent(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = state.protein,
-                onValueChange = onProtein,
-                label = { Text(stringResource(R.string.meal_protein_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.meal_macros),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MacroField(state.protein, onProtein, R.string.meal_protein_label, Modifier.weight(1f))
+                    MacroField(state.carbs, onCarbs, R.string.meal_carbs_label, Modifier.weight(1f))
+                    MacroField(state.fat, onFat, R.string.meal_fat_label, Modifier.weight(1f))
+                }
+            }
             Button(onClick = onSave, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.save))
             }
@@ -131,6 +140,16 @@ fun MealContent(
         }
     }
 }
+
+@Composable
+private fun MacroField(value: String, onChange: (String) -> Unit, @StringRes label: Int, modifier: Modifier) = OutlinedTextField(
+    value = value,
+    onValueChange = onChange,
+    label = { Text(stringResource(label)) },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = modifier,
+)
 
 @Composable
 private fun Photo(state: MealState, onTakePhoto: () -> Unit, onUpload: () -> Unit, onRemovePhoto: () -> Unit) = Column(

@@ -8,6 +8,7 @@ import com.reillyfarrell.stockroom.data.ItemDetails
 import com.reillyfarrell.stockroom.data.StockroomRepository
 import com.reillyfarrell.stockroom.data.food.Makeup
 import com.reillyfarrell.stockroom.data.food.MyFood
+import com.reillyfarrell.stockroom.data.meal.Macros
 import com.reillyfarrell.stockroom.data.meal.Meal
 import com.reillyfarrell.stockroom.data.recipe.RecipeDraft
 import com.reillyfarrell.stockroom.data.recipe.RoomRecipeRepository
@@ -159,7 +160,7 @@ class SyncEngineOfflineTest {
         repository.addItem(ItemDetails(repository.addLocation("Pantry"), "Rice"))
         repository.saveMyFood(MyFood("Bigos", Makeup(sealed = true)))
         recipes.add(listOf(RecipeDraft("Soup", listOf("onion"), "")))
-        rule.database.mealDao().save(Meal("m", TODAY, TEST_CLOCK.instant(), "Soup", 300, null, byteArrayOf(1)))
+        rule.database.mealDao().save(Meal("m", TODAY, TEST_CLOCK.instant(), "Soup", 300, Macros(), byteArrayOf(1)))
     }
 
     private suspend fun assertNothingLeft() {
